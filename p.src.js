@@ -74,27 +74,21 @@ function diagnostico(ts){
   function add(st,t,d){its.push({st:st,t:t,d:d||''});}
   function ruim(t){return t.st==='erro'||t.st==='atencao';}
   function det(t){return [t.msg].concat(t.obt).filter(Boolean).join(' | ');}
-  var usados=[];function usa(t){usados.push(t);}
-  ts.filter(function(t){return /manuten/i.test(t.tudo)&&(ruim(t)||/em manuten/i.test(t.tudo));}).forEach(function(t){usa(t);add('erro','OLT em manutenção',det(t)||t.nome);});
+  ts.filter(function(t){return /manuten/i.test(t.tudo)&&(ruim(t)||/em manuten/i.test(t.tudo));}).forEach(function(t){add('erro','OLT em manutenção',det(t)||t.nome);});
   var en=ts.filter(function(t){return /energia|dying.?gasp|power.?(off|fail)/i.test(t.tudo)&&t.st!=='ok';});
   var sg=ts.filter(function(t){return /^Checagem de Sinal/i.test(t.nome);})[0];
-  var on=ts.filter(function(t){return /^Estado da ONU/i.test(t.nome);})[0];
   var a=sg?valor(sg,'rx local'):null,b=sg?valor(sg,'rx remoto'):null,txt=sg?sg.obt.join(' '):'';
   var sem=sg&&(/sem sinal/i.test(txt)||(a===0&&b===0)),lido=sg&&!sem&&(a||b);
-  if(sg)usa(sg);
   if(sem){
-    if(on)usa(on);
-    if(en.length){en.forEach(usa);passo='energia';add('erro','ONU sem sinal por falha de energia',en.map(function(t){return t.nome+(det(t)?' ('+det(t)+')':'');}).join(' | ')+'. Confirme com o cliente se a ONU está ligada na tomada. Não precisa de print.');}
+    if(en.length){passo='energia';add('erro','ONU sem sinal por falha de energia',en.map(function(t){return t.nome+(det(t)?' ('+det(t)+')':'');}).join(' | ')+'. Confirme com o cliente se a ONU está ligada na tomada. Não precisa de print.');}
     else{passo='splitter';add('erro','ONU sem sinal e sem falha de energia','Compare com os outros clientes da caixa no splitter.');}
   }else if(!lido){
     passo='splitter';add('atencao','O hakuna não mostrou o sinal da ONU','Verifique o sinal do cliente pelo splitter.');
   }else{
-    if(en.length)en.forEach(function(t){usa(t);add('atencao','Falha de energia registrada, mas a ONU tem sinal',det(t));});
+    if(en.length)en.forEach(function(t){add('atencao','Falha de energia registrada, mas a ONU tem sinal',det(t));});
     add(ruim(sg)?'atencao':'ok','ONU com sinal'+(ruim(sg)?', mas fora do esperado':''),'RX Local '+a+' | RX Remoto '+b);
     passo='testar';
   }
-  /* sem sinal, o roteador falha por consequencia */
-  ts.filter(function(t){return ruim(t)&&usados.indexOf(t)<0&&!(sem&&/CPE/.test(t.nome))&&!/ger[eê]ncia do CPE/i.test(t.nome);}).forEach(function(t){add('atencao',t.nome,det(t));its[its.length-1].sec=true;});
   return {passo:passo,itens:its};
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
@@ -208,7 +202,7 @@ var TIPOS={
 /* ---- painel ---- */
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
-st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}summary{cursor:pointer;margin:4px 0 6px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
+st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
 var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),th=el('div'),inf=el('div','i'),lst=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
@@ -290,10 +284,7 @@ function mostra(p){
   if(protocolo())inf.append(el('div','','Protocolo #'+protocolo()));
   if(p.aviso)qa('.card-popup__text__date',p.aviso).forEach(function(x){inf.append(el('div','',tx(x)));});
 }
-function item(x){var d=el('div','i '+x.st);d.append(el('b','',x.t));if(x.d)d.append(el('div','',x.d));if(x.sec){
-    var o=q('details',lst);if(!o){o=el('details');o.append(el('summary'),el('div'));lst.append(o);}
-    o.lastChild.append(d);o.firstChild.textContent='Outros alertas ('+o.lastChild.childNodes.length+')';
-  }else lst.insertBefore(d,q('details',lst));}
+function item(x){var d=el('div','i '+x.st);d.append(el('b','',x.t));if(x.d)d.append(el('div','',x.d));lst.append(d);}
 /* espera a leitura ficar parada; para se o painel fechar ou o chamado mudar */
 async function firme(le,parado,max,k){
   var ant='',desde=Date.now(),v;
@@ -330,8 +321,6 @@ async function analisa(){
       if(passo==='testar'){
         say('3/3 Verificando a gerência do roteador...');
         var g=await gerencia(k);passo=g.passo;mac=g.mac;g.itens.forEach(item);
-        /* o teste direto respondeu tudo OK: IP vazio no hakuna e dado desatualizado */
-        if(g.passo==='normal')qa('details .i',lst).forEach(function(x){if(/^Checagem do IPv[46] do CPE/i.test(tx(x))){var o=x.closest('details');x.remove();var m=o.lastChild.childNodes.length;if(m)o.firstChild.textContent='Outros alertas ('+m+')';else o.remove();}});
       }
       say('Análise concluída.');
       opcoes(passo,mac,k);
@@ -345,7 +334,7 @@ function caixa(t,d,passos,bts){
   var c=el('div','q');c.append(el('b','',t));if(d)c.append(el('div','',d));
   if(passos){var o=el('ol');passos.forEach(function(x){o.append(el('li','',x));});c.append(o);}
   if(bts){var z=el('div','r');z.append.apply(z,bts);c.append(z);}
-  lst.insertBefore(c,q('details',lst));c.scrollIntoView({block:'nearest'});return c;
+  lst.append(c);c.scrollIntoView({block:'nearest'});return c;
 }
 /* abre Verificar gerencia e le a janela Testes de roteadores */
 var LINHAS=['Status do Roteador','Configuração','Versão de firmware','IP'],jGer='';
