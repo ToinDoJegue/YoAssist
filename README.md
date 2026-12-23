@@ -11,16 +11,20 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
    - OLT em manutenção: avisa.
    - Sem sinal com falha de energia: avisa.
    - Sem sinal sem falha de energia, ou sinal ausente: opção de abrir a consulta do splitter.
-   - Com sinal e sem gerência do roteador: mostra o MAC e as opções.
-   - Tudo normal: orienta a otimizar o canal.
+   - Com sinal: segue para a gerência.
+3. **Gerência** (Informações Roteador > Verificar gerência > Testes de roteadores)
+   - Status do Roteador com falha: mostra o MAC e as opções.
+   - Só Configuração, Versão de firmware ou IP com falha: mostra o item.
+   - Tudo OK: orienta a otimizar o canal.
+   - A "Checagem de gerencia do CPE" do hakuna não é usada: dá falso alerta.
 
 ## Iniciar procedimento
 Só roda depois do clique no painel.
-- Falha de gerência com o MAC certo na LAN 1: reinicia a ONU, espera 2 minutos (`ESPERA`) e ativa a ONU. Para se o Yoda retornar erro, se a confirmação for diferente da esperada ou se o chamado mudar.
+- Falha de gerência com o MAC certo na LAN 1: reinicia a ONU, espera 2 minutos (`ESPERA`) ativa a ONU e ativa o roteador. Para se o Yoda retornar erro, se a confirmação for diferente da esperada ou se o chamado mudar.
 - Splitter: abre a consulta.
 
 ## Ainda manual
-Ler dispositivos conectados e splitter, ativar roteador, otimizar/trocar canal.
+Ler dispositivos conectados e splitter, otimizar/trocar canal.
 
 ## Coletar tela
 Copia a estrutura das janelas abertas com os dados pessoais mascarados, para programar os próximos passos.
