@@ -202,7 +202,7 @@ var TIPOS={
 /* ---- painel ---- */
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
-st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.q select,.q input{width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
+st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.q select,.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
 var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
@@ -329,58 +329,62 @@ async function analisa(){
   finally{rodando=false;bI.disabled=bH.disabled=false;}
   if(print&&vivo)envia('rota');
 }
-/* ---- textos da planilha (Apps Script) ---- */
-/* o link fica salvo so neste navegador, fora do repositorio publico */
-var LT='yoassist-textos',dados=null,busca=null;
-/* situacao -> nomes de categoria na planilha */
-var CATS={individual:['Fibra rompida'],fibra:['Rota inoperante / Torre inoperante'],olt:['Rota inoperante / Torre inoperante'],rota:['Rota inoperante / Torre inoperante'],
-  los:['LOS'],irregular:['Sinal irregular'],gerencia:['Sem gerencia'],normal:['Sem acesso (SINAL NORMAL)','Lentidão']};
+/* ---- textos de registro ---- */
+/* colados da planilha pelo usuario e salvos so neste navegador; nada vai para a internet */
+var LT='yoassist-registros';
+try{localStorage.removeItem('yoassist-textos');}catch(e){}
+/* situacao -> titulos dos cards (sem acento, minusculo) */
+var TIT={individual:/^fibra rompida/,fibra:/^rota inoperante/,rota:/^rota inoperante/,olt:/^olt\b/,energia:/energia/,los:/^los\b/,irregular:/sinal irregular/,
+  gerencia:/^sem gerencia/,cabo:/^cabo cone\w* errado/,normal:/^(sem acesso|lentidao)/};
 function nor(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-function linkT(v){try{if(v!=null)localStorage.setItem(LT,v);return localStorage.getItem(LT)||'';}catch(e){return v||'';}}
-function linkOk(u){return /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u);}
-function carrega(){
-  if(busca)return busca;
-  busca=(async function(){
-    var c=new AbortController(),t=setTimeout(function(){c.abort();},25000);
-    try{
-      var x;
-      try{x=await (await fetch(linkT(),{credentials:'omit',signal:c.signal})).json();}
-      catch(e){throw new Error('Não consegui ler os textos. Confira o link e se a implantação está com acesso para qualquer pessoa.');}
-      if(!x||!x.ok||!Array.isArray(x.categorias)||!Array.isArray(x.cards))throw new Error('O Apps Script retornou erro: '+(x&&x.erro||'resposta inesperada'));
-      x.cards.sort(function(a,b){return a.ordem-b.ordem;});dados=x;return x;
-    }finally{clearTimeout(t);}
-  })();
-  busca.catch(function(){busca=null;});
-  return busca;
+function lido(){try{var x=JSON.parse(localStorage.getItem(LT));return x&&Array.isArray(x.cats)&&Array.isArray(x.cards)?x:null;}catch(e){return null;}}
+/* celulas copiadas do Planilhas: tab entre colunas, aspas quando a celula tem quebra de linha */
+function tabela(t){
+  var L=[],l=[],i=0,m;t=t.replace(/\r\n?/g,'\n');
+  while(i<t.length){
+    var c;
+    if(t[i]==='"'&&(m=/^"((?:[^"]|"")*)"(?=\t|\n|$)/.exec(t.slice(i)))){c=m[1].replace(/""/g,'"');i+=m[0].length;}
+    else{m=/^[^\t\n]*/.exec(t.slice(i));c=m[0];i+=c.length;}
+    l.push(c);
+    if(t[i]==='\t'){i++;if(i===t.length)l.push('');}
+    else{L.push(l);l=[];i++;}
+  }
+  if(l.length)L.push(l);
+  return L;
 }
-var vez=0;
-async function textos(sits){
-  var n=++vez,c=el('div','q');tb.replaceChildren(c);
-  if(!linkOk(linkT())){
-    var i=el('input');i.placeholder='https://script.google.com/macros/s/.../exec';i.setAttribute('aria-label','Link do Apps Script');
-    c.append(el('b','','Textos da planilha'),el('div','','Cole o link do Apps Script. Só precisa fazer isso uma vez.'),i);
-    var z=el('div','r');z.append(btn('Salvar link',function(){var u=i.value.trim();if(!linkOk(u)){say('Link inválido. Ele deve começar com https://script.google.com e terminar em /exec.',1);return;}linkT(u);busca=dados=null;say('Link salvo.');textos(sits);},'m'));c.append(z);return;
+function colunas(t,aba,cs){
+  var L=tabela(t),h=(L.shift()||[]).map(nor),p=cs.map(function(c){var i=h.findIndex(function(x){return c.test(x);});if(i<0)throw new Error('Não achei os títulos das colunas em '+aba+'. Copie a aba inteira, com a primeira linha.');return i;});
+  return L.map(function(l){return p.map(function(i){return (l[i]||'').trim();});});
+}
+function importa(a,b){
+  var cats=colunas(a,'Protocolos_Categorias',[/^id$/,/^(nome|titulo|categoria)$/]).filter(function(x){return x[0]&&x[1];}).map(function(x){return {id:x[0],nome:x[1]};});
+  var cards=colunas(b,'Protocolos_Cards',[/^id categoria$/,/^titulo$/,/^conteudo$/]).filter(function(x){return x[1]&&x[2];}).map(function(x){return {cat:x[0],titulo:x[1],texto:x[2]};});
+  if(!cats.length||!cards.length)throw new Error('As abas coladas estão sem linhas.');
+  var x={cats:cats,cards:cards};
+  try{localStorage.setItem(LT,JSON.stringify(x));}catch(e){throw new Error('O navegador não deixou salvar os textos.');}
+  return x;
+}
+function formTextos(sits){
+  var c=el('div','q');tb.replaceChildren(c);
+  function campo(n){var l=el('label','',n),i=el('textarea');i.rows=3;l.append(i);c.append(l);return i;}
+  c.append(el('b','','Importar textos de registro'),el('div','','Em cada aba da planilha, use Ctrl+A e Ctrl+C e cole aqui. Fica salvo só neste navegador.'));
+  var a=campo('Protocolos_Categorias'),b=campo('Protocolos_Cards'),z=el('div','r');
+  z.append(btn('Salvar textos',function(){try{var x=importa(a.value,b.value);textos(sits);say(x.cats.length+' categorias e '+x.cards.length+' textos salvos.');}catch(e){say(e.message,1);}},'m'));
+  if(lido())z.append(btn('Cancelar',function(){textos(sits);}));
+  c.append(z);
+}
+function textos(sits){
+  var x=lido();if(!x){formTextos(sits);return;}
+  var c=el('div','q'),g=el('div'),l=el('label','','Outra categoria'),se=el('select');tb.replaceChildren(c);
+  var sug=x.cards.filter(function(b){return (sits||[]).some(function(a){return TIT[a]&&TIT[a].test(nor(b.titulo));});});
+  function lista(t,k,vazio){
+    var z=el('div','r');k.forEach(function(b){var y=btn(b.titulo,function(){insere(b.texto);});y.title=b.texto;z.append(y);});
+    g.replaceChildren(el('b','',t),k.length?z:el('div','',vazio));
   }
-  c.append(el('b','','Textos'),el('div','','Carregando...'));
-  var x;
-  try{x=dados||await carrega();}
-  catch(e){if(n!==vez||!vivo)return;c.replaceChildren(el('b','','Textos'),el('div','',e.message));var w=el('div','r');w.append(btn('Tentar de novo',function(){textos(sits);}),btn('Trocar link',function(){linkT('');busca=dados=null;textos(sits);}));c.append(w);return;}
-  if(n!==vez||!vivo)return;
-  var nomes=[];(sits||[]).forEach(function(a){(CATS[a]||[]).forEach(function(b){if(nomes.indexOf(b)<0)nomes.push(b);});});
-  var alvoC=x.categorias.filter(function(a){return nomes.some(function(b){return nor(a.nome)===nor(b);});});
-  c.replaceChildren();var g=el('div'),l=el('label','','Outra categoria'),se=el('select');
-  function lista(cs){
-    g.replaceChildren();
-    if(!cs.length)g.append(el('b','','Textos'),el('div','',nomes.length?'A categoria '+nomes.join(' ou ')+' não existe na planilha. Escolha abaixo.':'Esta situação não tem categoria definida. Escolha abaixo.'));
-    cs.forEach(function(a){
-      var k=x.cards.filter(function(b){return b.cat===a.id;}),z=el('div','r');z.style.marginBottom='8px';
-      k.forEach(function(b){var y=btn(b.titulo,function(){insere(b.texto);});y.title=b.texto;z.append(y);});
-      g.append(el('b','','Textos: '+a.nome),k.length?z:el('div','','Nenhum card nesta categoria.'));
-    });
-  }
-  se.append(new Option('Escolher...',''));x.categorias.forEach(function(a){se.append(new Option(a.nome,a.id));});
-  se.onchange=function(){lista(se.value?x.categorias.filter(function(a){return a.id===se.value;}):alvoC);};
-  lista(alvoC);l.append(se);c.append(g,l);
+  function sugere(){lista('Registro sugerido',sug,'Nenhum texto para esta situação. Escolha uma categoria.');}
+  se.append(new Option('Escolher...',''));x.cats.forEach(function(a){se.append(new Option(a.nome,a.id));});
+  se.onchange=function(){var a=x.cats.filter(function(y){return y.id===se.value;})[0];if(a)lista(a.nome,x.cards.filter(function(b){return b.cat===a.id;}),'Nenhum texto nesta categoria.');else sugere();};
+  sugere();l.append(se);var z=el('div','r');z.append(btn('Atualizar textos',function(){formTextos(sits);}));c.append(g,l,z);
 }
 /* coloca o texto na caixa de mensagem; nao envia */
 async function insere(t){
@@ -464,7 +468,7 @@ function opcoes(passo,mac,k,extra,irregular){
   var at=null;function nova(){if(at)at.remove();at=caixa.apply(null,arguments);}
   function volta(){return btn('Voltar',function(){if(!rodando)menu();});}
   function menu(){
-    tx1(passo==='gerencia'?['gerencia']:irregular?['irregular']:passo==='normal'?['normal']:[]);
+    tx1(passo==='gerencia'?['gerencia']:irregular?['irregular']:passo==='energia'?['energia']:passo==='normal'?['normal']:[]);
     if(passo==='gerencia'){
       nova('O que aparece nos dispositivos conectados?','Procure o MAC '+(mac||'do roteador')+' nos dispositivos conectados na ONU.',null,[
         btn('MAC certo na LAN 1',function(){
@@ -472,7 +476,7 @@ function opcoes(passo,mac,k,extra,irregular){
             ['Reiniciar a ONU','Esperar 2 minutos','Ativar a ONU','Ativar o roteador'],
             [btn('Iniciar procedimento',function(){procede(k);},'m'),volta()]);}),
         btn('MAC não aparece',function(){nova('Roteador não encontrado','Verifique com o cliente se o roteador está ligado e com o cabo da ONU conectado. Depois, inicie a análise de novo.',null,[volta()]);}),
-        btn('Vários com o mesmo MAC',function(){nova('Possível cabo na porta errada','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN.',null,[volta()]);})]);
+        btn('Vários com o mesmo MAC',function(){tx1(['cabo']);nova('Possível cabo na porta errada','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN.',null,[volta()]);})]);
     }else if(passo==='splitter'){
       nova('Procedimento: consultar o splitter','Abre a consulta para comparar o sinal dos clientes da caixa, pelo número de série da ONU. Não altera nada no cliente.',null,[btn('Iniciar procedimento',async function(){
         if(await clica('Consultar spliter',k))nova('O que apareceu no splitter?','Localize o cliente pelo número de série da ONU.',null,[
@@ -576,5 +580,4 @@ async function coletar(){
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
 say('Clique em Iniciar análise.');
-if(linkOk(linkT()))carrega().catch(function(){});
 })();
