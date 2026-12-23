@@ -23,6 +23,9 @@ Só roda depois do clique no painel.
 - Falha de gerência com o MAC certo na LAN 1: reinicia a ONU, espera 2 minutos (`ESPERA`) ativa a ONU e ativa o roteador. Para se o Yoda retornar erro, se a confirmação for diferente da esperada ou se o chamado mudar.
 - Splitter: abre a consulta.
 
+## Textos
+Depois da análise, mostra os cards da planilha conforme a categoria do problema. O clique insere o texto na mensagem do chamado e não envia. O link do Apps Script é colado uma vez no painel e fica salvo só no navegador.
+
 ## Ainda manual
 Ler dispositivos conectados e splitter, otimizar/trocar canal.
 

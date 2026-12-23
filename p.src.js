@@ -89,7 +89,7 @@ function diagnostico(ts){
     add(ruim(sg)?'atencao':'ok','ONU com sinal'+(ruim(sg)?', mas fora do esperado':''),'RX Local '+a+' | RX Remoto '+b);
     passo='testar';
   }
-  return {passo:passo,itens:its};
+  return {passo:passo,itens:its,irregular:!!lido&&ruim(sg),olt:its.some(function(x){return x.t==='OLT em manutenção';})};
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
 var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok'.split(' ');
@@ -202,8 +202,8 @@ var TIPOS={
 /* ---- painel ---- */
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
-st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
-var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),th=el('div'),inf=el('div','i'),lst=el('div'),r=el('div','r');
+st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.q select,.q input{width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
+var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
 function say(m,e){s.textContent=m;s.className='s'+(e?' e':'');}
@@ -211,7 +211,7 @@ var bI=btn('Iniciar análise',function(){analisa();},'m'),bX=btn('Cancelar envio
   bP=btn('Enviar só a pílula',function(){soPilula=true;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar);
 bX.hidden=bR.hidden=bP.hidden=inf.hidden=true;
 h.append(el('span','','YoAssist'),btn('Fechar',fechar));
-r.append(bI,bR,bP,bX,bH,bC);f.append(s,inf,lst,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);D.body.appendChild(host);
+r.append(bI,bR,bP,bX,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);D.body.appendChild(host);
 var vivo=true,cancel=false,rodando=false,soPilula=false,ultimo='rota';
 /* posicao e tamanho */
 var ESPERA=120000; /* entre reiniciar e ativar */
@@ -299,16 +299,16 @@ async function firme(le,parado,max,k){
 }
 async function analisa(){
   if(rodando)return;
-  rodando=true;bI.disabled=bH.disabled=true;bR.hidden=inf.hidden=true;lst.replaceChildren();th.replaceChildren();
+  rodando=true;bI.disabled=bH.disabled=true;bR.hidden=inf.hidden=true;lst.replaceChildren();tb.replaceChildren();th.replaceChildren();
   var k=chave(),print=false,dg=null;
   try{
     say('1/3 Checando a pílula da rota...');
     var pl=await firme(function(){var x=pilula();return x&&[[x.t,x.cor],x];},1000,20000,k);
     if(!pl)throw new Error('A pílula da rota não carregou. Atualize o chamado e tente de novo.');
     mostra(pl);var t=tipoPilula(pl);
-    if(t==='individual')print=true;
-    else if(t==='fibra'){item({st:'erro',t:'Rompimento na fibra',d:'Rota inoperante. Não precisa de print e o chamado não deve ir para o suporte externo.'});say('Análise concluída.');}
-    else if(t==='vermelha'){item({st:'erro',t:'Pílula vermelha não reconhecida: '+pl.t,d:'Não é rompimento individual nem na fibra. Nenhum print foi enviado; confira no Yoda.'});say('Análise concluída.');}
+    if(t==='individual'){print=true;textos(['individual']);}
+    else if(t==='fibra'){item({st:'erro',t:'Rompimento na fibra',d:'Rota inoperante. Não precisa de print e o chamado não deve ir para o suporte externo.'});say('Análise concluída.');textos(['fibra']);}
+    else if(t==='vermelha'){item({st:'erro',t:'Pílula vermelha não reconhecida: '+pl.t,d:'Não é rompimento individual nem na fibra. Nenhum print foi enviado; confira no Yoda.'});say('Análise concluída.');textos([]);}
     else if(t==='outro'){item({st:'atencao',t:'Situação da rota não confirmada: '+pl.t,d:'A pílula não está verde nem vermelha. Teste a rota de novo no Yoda.'});say('Análise interrompida na pílula.',1);}
     else{
       say('2/3 Lendo o hakuna...');
@@ -323,12 +323,82 @@ async function analisa(){
         var g=await gerencia(k);passo=g.passo;mac=g.mac;g.itens.forEach(item);
       }
       say('Análise concluída.');
-      opcoes(passo,mac,k);
+      opcoes(passo,mac,k,dg&&dg.olt?['olt']:[],dg&&dg.irregular);
     }
   }catch(e){if(e)say(e.message,1);}
   finally{rodando=false;bI.disabled=bH.disabled=false;}
   if(print&&vivo)envia('rota');
 }
+/* ---- textos da planilha (Apps Script) ---- */
+/* o link fica salvo so neste navegador, fora do repositorio publico */
+var LT='yoassist-textos',dados=null,busca=null;
+/* situacao -> nomes de categoria na planilha */
+var CATS={individual:['Fibra rompida'],fibra:['Rota inoperante / Torre inoperante'],olt:['Rota inoperante / Torre inoperante'],rota:['Rota inoperante / Torre inoperante'],
+  los:['LOS'],irregular:['Sinal irregular'],gerencia:['Sem gerencia'],normal:['Sem acesso (SINAL NORMAL)','Lentidão']};
+function nor(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function linkT(v){try{if(v!=null)localStorage.setItem(LT,v);return localStorage.getItem(LT)||'';}catch(e){return v||'';}}
+function linkOk(u){return /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u);}
+function carrega(){
+  if(busca)return busca;
+  busca=(async function(){
+    var c=new AbortController(),t=setTimeout(function(){c.abort();},25000);
+    try{
+      var x;
+      try{x=await (await fetch(linkT(),{credentials:'omit',signal:c.signal})).json();}
+      catch(e){throw new Error('Não consegui ler os textos. Confira o link e se a implantação está com acesso para qualquer pessoa.');}
+      if(!x||!x.ok||!Array.isArray(x.categorias)||!Array.isArray(x.cards))throw new Error('O Apps Script retornou erro: '+(x&&x.erro||'resposta inesperada'));
+      x.cards.sort(function(a,b){return a.ordem-b.ordem;});dados=x;return x;
+    }finally{clearTimeout(t);}
+  })();
+  busca.catch(function(){busca=null;});
+  return busca;
+}
+var vez=0;
+async function textos(sits){
+  var n=++vez,c=el('div','q');tb.replaceChildren(c);
+  if(!linkOk(linkT())){
+    var i=el('input');i.placeholder='https://script.google.com/macros/s/.../exec';i.setAttribute('aria-label','Link do Apps Script');
+    c.append(el('b','','Textos da planilha'),el('div','','Cole o link do Apps Script. Só precisa fazer isso uma vez.'),i);
+    var z=el('div','r');z.append(btn('Salvar link',function(){var u=i.value.trim();if(!linkOk(u)){say('Link inválido. Ele deve começar com https://script.google.com e terminar em /exec.',1);return;}linkT(u);busca=dados=null;say('Link salvo.');textos(sits);},'m'));c.append(z);return;
+  }
+  c.append(el('b','','Textos'),el('div','','Carregando...'));
+  var x;
+  try{x=dados||await carrega();}
+  catch(e){if(n!==vez||!vivo)return;c.replaceChildren(el('b','','Textos'),el('div','',e.message));var w=el('div','r');w.append(btn('Tentar de novo',function(){textos(sits);}),btn('Trocar link',function(){linkT('');busca=dados=null;textos(sits);}));c.append(w);return;}
+  if(n!==vez||!vivo)return;
+  var nomes=[];(sits||[]).forEach(function(a){(CATS[a]||[]).forEach(function(b){if(nomes.indexOf(b)<0)nomes.push(b);});});
+  var alvoC=x.categorias.filter(function(a){return nomes.some(function(b){return nor(a.nome)===nor(b);});});
+  c.replaceChildren();var g=el('div'),l=el('label','','Outra categoria'),se=el('select');
+  function lista(cs){
+    g.replaceChildren();
+    if(!cs.length)g.append(el('b','','Textos'),el('div','',nomes.length?'A categoria '+nomes.join(' ou ')+' não existe na planilha. Escolha abaixo.':'Esta situação não tem categoria definida. Escolha abaixo.'));
+    cs.forEach(function(a){
+      var k=x.cards.filter(function(b){return b.cat===a.id;}),z=el('div','r');z.style.marginBottom='8px';
+      k.forEach(function(b){var y=btn(b.titulo,function(){insere(b.texto);});y.title=b.texto;z.append(y);});
+      g.append(el('b','','Textos: '+a.nome),k.length?z:el('div','','Nenhum card nesta categoria.'));
+    });
+  }
+  se.append(new Option('Escolher...',''));x.categorias.forEach(function(a){se.append(new Option(a.nome,a.id));});
+  se.onchange=function(){lista(se.value?x.categorias.filter(function(a){return a.id===se.value;}):alvoC);};
+  lista(alvoC);l.append(se);c.append(g,l);
+}
+/* coloca o texto na caixa de mensagem; nao envia */
+async function insere(t){
+  if(rodando){say('Espere a etapa atual terminar para inserir o texto.',1);return;}
+  rodando=true;bI.disabled=bH.disabled=true;
+  try{
+    var k=chave(),m=await modo('app-new-events-card .card-footer textarea');
+    if(!vivo)return;
+    if(!m||chave()!==k)throw new Error('Caixa de mensagem não encontrada neste chamado.');
+    var v=m.value.trim()?m.value.replace(/\s+$/,'')+'\n\n'+t:t;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(m,v);
+    m.dispatchEvent(new Event('input',{bubbles:true}));m.focus();
+    if(m.value!==v)throw new Error('O Yoda não aceitou o texto inteiro. Confira a mensagem.');
+    say(/X{3,}/.test(t)?'Texto inserido. Troque o XXXX antes de enviar.':'Texto inserido na mensagem. Revise e envie.');
+  }catch(e){say(e.message,1);}
+  finally{rodando=false;bI.disabled=bH.disabled=false;}
+}
+
 /* ---- opcoes e procedimentos ---- */
 function caixa(t,d,passos,bts){
   var c=el('div','q');c.append(el('b','',t));if(d)c.append(el('div','',d));
@@ -388,11 +458,13 @@ async function gerencia(k){
   add('atencao','Sinal e gerência normais','Provável lentidão, quedas ou falta de acesso com tudo normal.');
   return sai('normal');
 }
-function opcoes(passo,mac,k){
+function opcoes(passo,mac,k,extra,irregular){
+  function tx1(a){textos(extra.concat(a||[]));}
   /* troca a caixa atual pela seguinte */
   var at=null;function nova(){if(at)at.remove();at=caixa.apply(null,arguments);}
   function volta(){return btn('Voltar',function(){if(!rodando)menu();});}
   function menu(){
+    tx1(passo==='gerencia'?['gerencia']:irregular?['irregular']:passo==='normal'?['normal']:[]);
     if(passo==='gerencia'){
       nova('O que aparece nos dispositivos conectados?','Procure o MAC '+(mac||'do roteador')+' nos dispositivos conectados na ONU.',null,[
         btn('MAC certo na LAN 1',function(){
@@ -404,8 +476,8 @@ function opcoes(passo,mac,k){
     }else if(passo==='splitter'){
       nova('Procedimento: consultar o splitter','Abre a consulta para comparar o sinal dos clientes da caixa, pelo número de série da ONU. Não altera nada no cliente.',null,[btn('Iniciar procedimento',async function(){
         if(await clica('Consultar spliter',k))nova('O que apareceu no splitter?','Localize o cliente pelo número de série da ONU.',null,[
-          btn('Só este sem sinal, ou único na caixa',function(){nova('Possível LOS','Só este cliente está sem sinal, ou ele é o único da caixa.',null,[volta()]);}),
-          btn('Todos sem sinal',function(){nova('Rota inoperante ou consulta desatualizada','O splitter pode demorar a atualizar. Repita a consulta antes de concluir que a rota está inoperante.',null,[btn('Consultar de novo',function(){clica('Consultar spliter',k);},'m'),volta()]);}),
+          btn('Só este sem sinal, ou único na caixa',function(){tx1(['los']);nova('Possível LOS','Só este cliente está sem sinal, ou ele é o único da caixa.',null,[volta()]);}),
+          btn('Todos sem sinal',function(){tx1(['rota']);nova('Rota inoperante ou consulta desatualizada','O splitter pode demorar a atualizar. Repita a consulta antes de concluir que a rota está inoperante.',null,[btn('Consultar de novo',function(){clica('Consultar spliter',k);},'m'),volta()]);}),
           btn('Este cliente tem sinal',function(){nova('Cliente com sinal no splitter','O hakuna pode estar desatualizado. Atualize os testes no Yoda e inicie a análise de novo.',null,[volta()]);}),volta()]);
       },'m')]);
     }else if(passo==='normal'){
@@ -504,4 +576,5 @@ async function coletar(){
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
 say('Clique em Iniciar análise.');
+if(linkOk(linkT()))carrega().catch(function(){});
 })();
