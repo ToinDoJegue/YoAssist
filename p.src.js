@@ -3,7 +3,8 @@
    1. Pilula vermelha, rompimento individual -> print (pilula + protocolo), anexa e envia.
       Pilula vermelha, rompimento na fibra -> so avisa. Outra vermelha -> so avisa.
    2. Pilula verde -> le o hakuna (Resultados dos Testes): OLT, energia, sinal e gerencia do roteador.
-   So leitura, fora o envio do print. Nao reinicia nem ativa nada. */
+   3. Mostra o problema, as opcoes e o botao "Iniciar procedimento".
+   Reiniciar e Ativar ONU so rodam depois desse clique. */
 (function(){
 var ID='yd-print',D=document,old=D.getElementById(ID);
 if(old){old.dispatchEvent(new Event('yd-close'));return;}
@@ -66,7 +67,6 @@ function testes(){
   });
 }
 function valor(t,k){for(var i=0;i<t.obt.length;i++)if(t.obt[i].toLowerCase().indexOf(k)===0){var m=t.obt[i].match(/-?\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):null;}return null;}
-var SPL='Só este cliente sem sinal, ou único na caixa: possível LOS. Todos sem sinal: rota inoperante ou consulta desatualizada; repita a consulta antes de concluir.';
 /* devolve {passo, itens:[{st,t,d}]} */
 function diagnostico(ts){
   var its=[],passo='';
@@ -84,9 +84,9 @@ function diagnostico(ts){
   if(sem){
     if(on)usa(on);
     if(en.length){en.forEach(usa);passo='energia';add('erro','ONU sem sinal por falha de energia',en.map(function(t){return t.nome+(det(t)?' ('+det(t)+')':'');}).join(' | ')+'. Confirme com o cliente se a ONU está ligada na tomada. Não precisa de print.');}
-    else{passo='splitter';add('erro','ONU sem sinal e sem falha de energia','Próximo passo: Consultar spliter, para comparar com os outros clientes da caixa, pelo número de série da ONU. '+SPL);}
+    else{passo='splitter';add('erro','ONU sem sinal e sem falha de energia','Compare com os outros clientes da caixa no splitter.');}
   }else if(!lido){
-    passo='splitter';add('atencao','O hakuna não mostrou o sinal da ONU','Verifique o sinal do cliente em Consultar spliter, pelo número de série da ONU. '+SPL);
+    passo='splitter';add('atencao','O hakuna não mostrou o sinal da ONU','Verifique o sinal do cliente pelo splitter.');
   }else{
     if(en.length)en.forEach(function(t){usa(t);add('atencao','Falha de energia registrada, mas a ONU tem sinal',det(t));});
     add(ruim(sg)?'atencao':'ok','ONU com sinal'+(ruim(sg)?', mas fora do esperado':''),'RX Local '+a+' | RX Remoto '+b);
@@ -95,8 +95,6 @@ function diagnostico(ts){
     else if(gr.length){
       passo='gerencia';
       gr.forEach(function(t){usa(t);add('erro','Falha de gerência do roteador '+t.mac.toUpperCase(),t.obt.filter(function(x){return /visita/i.test(x);}).join(' '));});
-      add('atencao','Próximo passo: dispositivos conectados na ONU','Procure o MAC '+gr.map(function(t){return t.mac.toUpperCase();}).join(' ou ')+'. '+
-        'Na LAN 1: Reiniciar ONU, Ativar ONU e Ativar Roteador. Não aparece: confirme se o roteador está ligado. Vários dispositivos com o mesmo MAC: o cabo da ONU pode estar na LAN do roteador, e não na WAN.');
     }else{
       add('ok','Roteador com gerência',ge.map(function(t){return t.mac.toUpperCase();}).join(', '));
       if(on&&ruim(on))passo='conferir';
@@ -104,9 +102,9 @@ function diagnostico(ts){
     }
   }
   /* sem sinal, o roteador falha por consequencia */
-  ts.filter(function(t){return ruim(t)&&usados.indexOf(t)<0&&!(sem&&/CPE/.test(t.nome));}).forEach(function(t){add('atencao',t.nome,det(t));});
-  if(passo==='normal')add('atencao','Sinal e gerência normais','Provável lentidão, quedas ou falta de acesso com tudo normal. Próximo passo: otimizar o canal do Wi-Fi; se der erro, trocar manualmente entre 1, 6 e 11.');
-  return {passo:passo,itens:its};
+  ts.filter(function(t){return ruim(t)&&usados.indexOf(t)<0&&!(sem&&/CPE/.test(t.nome));}).forEach(function(t){add('atencao',t.nome,det(t));its[its.length-1].sec=true;});
+  if(passo==='normal')add('atencao','Sinal e gerência normais','Provável lentidão, quedas ou falta de acesso com tudo normal.');
+  return {passo:passo,itens:its,macs:ts.filter(function(t){return /ger[eê]ncia do CPE/i.test(t.nome)&&ruim(t);}).map(function(t){return t.mac.toUpperCase();})};
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
 var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok'.split(' ');
@@ -219,7 +217,7 @@ var TIPOS={
 /* ---- painel ---- */
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
-st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:380px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
+st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}summary{cursor:pointer;margin:4px 0 6px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
 var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),th=el('div'),inf=el('div','i'),lst=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
@@ -231,6 +229,7 @@ h.append(el('span','','YoAssist'),btn('Fechar',fechar));
 r.append(bI,bR,bP,bX,bH,bC);f.append(s,inf,lst,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);D.body.appendChild(host);
 var vivo=true,cancel=false,rodando=false,soPilula=false,ultimo='rota';
 /* posicao e tamanho */
+var ESPERA=120000; /* entre reiniciar e ativar */
 var LS='yoassist-painel',arr=null;
 function salvo(){try{return JSON.parse(localStorage.getItem(LS))||{};}catch(e){return {};}}
 function guarda(){if(!vivo)return;var b=p.getBoundingClientRect();try{localStorage.setItem(LS,JSON.stringify({x:Math.round(b.left),y:Math.round(b.top),w:Math.round(b.width),h:Math.round(b.height)}));}catch(e){}}
@@ -300,7 +299,10 @@ function mostra(p){
   if(protocolo())inf.append(el('div','','Protocolo #'+protocolo()));
   if(p.aviso)qa('.card-popup__text__date',p.aviso).forEach(function(x){inf.append(el('div','',tx(x)));});
 }
-function item(x){var d=el('div','i '+x.st);d.append(el('b','',x.t));if(x.d)d.append(el('div','',x.d));lst.append(d);}
+function item(x){var d=el('div','i '+x.st);d.append(el('b','',x.t));if(x.d)d.append(el('div','',x.d));if(x.sec){
+    var o=q('details',lst);if(!o){o=el('details');o.append(el('summary'),el('div'));lst.append(o);}
+    o.lastChild.append(d);o.firstChild.textContent='Outros alertas ('+o.lastChild.childNodes.length+')';
+  }else lst.insertBefore(d,q('details',lst));}
 /* espera a leitura ficar parada; para se o painel fechar ou o chamado mudar */
 async function firme(le,parado,max,k){
   var ant='',desde=Date.now(),v;
@@ -316,7 +318,7 @@ async function firme(le,parado,max,k){
 async function analisa(){
   if(rodando)return;
   rodando=true;bI.disabled=bH.disabled=true;bR.hidden=inf.hidden=true;lst.replaceChildren();th.replaceChildren();
-  var k=chave(),print=false;
+  var k=chave(),print=false,dg=null;
   try{
     say('1/2 Checando a pílula da rota...');
     var pl=await firme(function(){var x=pilula();return x&&[[x.t,x.cor],x];},1000,20000,k);
@@ -332,12 +334,116 @@ async function analisa(){
       var pend=!ts;if(pend)ts=testes();
       if(pend&&ts.length)throw new Error('Os testes do hakuna não terminaram de carregar. Inicie a análise de novo.');
       if(!ts.length)item({st:'atencao',t:'O hakuna não mostrou nenhum resultado',d:'Verifique o sinal do cliente em Consultar spliter, pelo número de série da ONU.'});
-      else diagnostico(ts).itens.forEach(item);
+      else dg=diagnostico(ts),dg.itens.forEach(item);
       say('Análise concluída.');
+      opcoes(ts.length?dg.passo:'splitter',dg?dg.macs:[],k);
     }
   }catch(e){if(e)say(e.message,1);}
   finally{rodando=false;bI.disabled=bH.disabled=false;}
   if(print&&vivo)envia('rota');
+}
+/* ---- opcoes e procedimentos ---- */
+function caixa(t,d,passos,bts){
+  var c=el('div','q');c.append(el('b','',t));if(d)c.append(el('div','',d));
+  if(passos){var o=el('ol');passos.forEach(function(x){o.append(el('li','',x));});c.append(o);}
+  if(bts){var z=el('div','r');z.append.apply(z,bts);c.append(z);}
+  lst.insertBefore(c,q('details',lst));c.scrollIntoView({block:'nearest'});return c;
+}
+function opcoes(passo,macs,k){
+  /* troca a caixa atual pela seguinte */
+  var at=null;function nova(){if(at)at.remove();at=caixa.apply(null,arguments);}
+  function volta(){return btn('Voltar',function(){if(!rodando)menu();});}
+  function menu(){
+    if(passo==='gerencia'){
+      nova('O que aparece nos dispositivos conectados?','Procure o MAC '+macs.join(' ou ')+' nos dispositivos conectados na ONU.',null,[
+        btn('MAC certo na LAN 1',function(){
+          nova('Procedimento: reiniciar e ativar a ONU','O cliente fica sem internet por alguns minutos.',
+            ['Reiniciar a ONU','Esperar 2 minutos','Ativar a ONU','Ativar o roteador (manual por enquanto)'],
+            [btn('Iniciar procedimento',function(){procede(k);},'m'),volta()]);}),
+        btn('MAC não aparece',function(){nova('Roteador não encontrado','Verifique com o cliente se o roteador está ligado e com o cabo da ONU conectado. Depois, inicie a análise de novo.',null,[volta()]);}),
+        btn('Vários com o mesmo MAC',function(){nova('Possível cabo na porta errada','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN.',null,[volta()]);})]);
+    }else if(passo==='splitter'){
+      nova('Procedimento: consultar o splitter','Abre a consulta para comparar o sinal dos clientes da caixa, pelo número de série da ONU. Não altera nada no cliente.',null,[btn('Iniciar procedimento',async function(){
+        if(await clica('Consultar spliter',k))nova('O que apareceu no splitter?','Localize o cliente pelo número de série da ONU.',null,[
+          btn('Só este sem sinal, ou único na caixa',function(){nova('Possível LOS','Só este cliente está sem sinal, ou ele é o único da caixa.',null,[volta()]);}),
+          btn('Todos sem sinal',function(){nova('Rota inoperante ou consulta desatualizada','O splitter pode demorar a atualizar. Repita a consulta antes de concluir que a rota está inoperante.',null,[btn('Consultar de novo',function(){clica('Consultar spliter',k);},'m'),volta()]);}),
+          btn('Este cliente tem sinal',function(){nova('Cliente com sinal no splitter','O hakuna pode estar desatualizado. Atualize os testes no Yoda e inicie a análise de novo.',null,[volta()]);}),volta()]);
+      },'m')]);
+    }else if(passo==='normal'){
+      nova('Opção: otimizar o canal do Wi-Fi','Ainda manual: use Otimizar canal no Yoda. Se der erro, troque o canal entre 1, 6 e 11.');
+    }
+  }
+  menu();
+}
+function visivel(e){var b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>0&&b.height>0&&c.visibility!=='hidden';}
+/* acha o botao do card da ONU; recusa se houver mais de um ou se estiver desativado */
+async function botao(n,k){
+  if(chave()!==k)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');
+  function acha(){return qa('.fiber-card button').filter(function(b){return b.getAttribute('data-testid')==='btn-'+n&&visivel(b);});}
+  if(!acha().length){
+    var a=qa('.fiber-card ion-tab button').filter(function(b){return /Informa..es ONU/i.test(tx(b))&&visivel(b);})[0];
+    if(a){a.click();await until(function(){return acha().length;},4000);}
+  }
+  var x=acha();
+  if(!x.length)throw new Error('Botão '+n+' não encontrado no Yoda.');
+  if(x.length>1)throw new Error('Há mais de um botão '+n+' na tela. Faça essa etapa manualmente.');
+  if(!await until(function(){return !x[0].isConnected||!x[0].disabled;},10000))throw new Error('O botão '+n+' está desativado no Yoda. Veja se o chamado está em Trabalhando.');
+  x=acha();if(x.length!==1||x[0].disabled)throw new Error('O botão '+n+' mudou na tela. Tente de novo.');
+  return x[0];
+}
+async function clica(n,k){
+  if(rodando)return false;
+  rodando=true;bI.disabled=bH.disabled=true;
+  try{(await botao(n,k)).click();say(n+' acionado.');return true;}
+  catch(e){say(e.message,1);return false;}
+  finally{rodando=false;bI.disabled=bH.disabled=false;}
+}
+function avisos(){return qa('.ant-message-notice,.ant-notification-notice');}
+/* clica no botao, confere a pergunta do Yoda, confirma e le o aviso de retorno */
+async function comando(n,pergunta,k,segue){
+  var b=await botao(n,k);segue();
+  var antes=avisos();
+  b.click();
+  function pop(){return qa('.ant-popover').filter(function(x){return visivel(x)&&tx(x).indexOf(pergunta)>=0;});}
+  await until(function(){return pop().length;},4000);
+  var ps=pop(),ok=ps.length===1?qa('button.ant-btn-primary',ps[0]).filter(visivel):[];
+  if(ok.length!==1)throw new Error('Não reconheci a confirmação de '+n+'. Nada foi confirmado; termine essa etapa no Yoda.');
+  segue();ok[0].click();
+  var nv=null;
+  await until(function(){nv=avisos().filter(function(x){return antes.indexOf(x)<0&&tx(x);})[0];return nv;},20000);
+  if(!nv)return {t:'comando enviado, sem resposta visível do Yoda',ok:null};
+  var ruim=!!q('.ant-message-error,.ant-message-warning,.anticon-close-circle,.anticon-exclamation-circle,.ant-notification-notice-icon-error,.ant-notification-notice-icon-warning',nv)||/erro|falh|n[aã]o foi poss/i.test(tx(nv));
+  return {t:tx(nv),ok:!ruim};
+}
+async function procede(k){
+  if(rodando)return;
+  var parar=false,pula=false,fase='';
+  rodando=true;bI.disabled=bH.disabled=true;bR.hidden=true;lst.replaceChildren();th.replaceChildren();
+  var bS=btn('Parar procedimento',function(){parar=true;}),bN=btn('Ativar agora',function(){pula=true;});bN.hidden=true;
+  var z=el('div','r');z.append(bN,bS);lst.append(z);
+  function segue(){
+    if(!vivo)throw null;
+    if(parar)throw new Error('Procedimento parado'+(fase?' depois de: '+fase:'')+'.');
+    if(chave()!==k)throw new Error('O chamado aberto mudou. Procedimento parado'+(fase?' depois de: '+fase:'')+'.');
+  }
+  function fim(n,x){
+    item({st:x.ok===null?'atencao':x.ok?'ok':'erro',t:n,d:x.t});
+    if(x.ok===false)throw new Error('O Yoda retornou erro em '+n+'. As próximas etapas não foram feitas.');
+  }
+  try{
+    var pl=pilula();if(!pl||pl.cor!=='verde')throw new Error('A pílula não está mais verde. Inicie a análise de novo.');
+    say('1/3 Reiniciando a ONU...');
+    var x=await comando('Reiniciar','Deseja realmente reiniciar a ONU?',k,segue);fase='Reiniciar ONU';fim('Reiniciar ONU',x);
+    bN.hidden=false;
+    var ate=Date.now()+ESPERA;
+    while(Date.now()<ate&&!pula){segue();say('2/3 Esperando a ONU voltar: '+Math.ceil((ate-Date.now())/1000)+' s');await wait(500);}
+    bN.hidden=true;segue();
+    say('3/3 Ativando a ONU...');
+    x=await comando('Ativar ONU','Deseja realmente ativar a ONU?',k,segue);fase='Ativar ONU';fim('Ativar ONU',x);
+    item({st:'atencao',t:'Falta ativar o roteador',d:'Faça essa etapa no Yoda. Depois, inicie a análise de novo para conferir a gerência.'});
+    say('Etapas da ONU concluídas.');
+  }catch(e){if(e)say(e.message,1);}
+  finally{z.remove();rodando=false;bI.disabled=bH.disabled=false;}
 }
 async function coletar(){
   var c;
