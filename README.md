@@ -24,7 +24,7 @@ Só roda depois do clique no painel.
 - Splitter: abre a consulta.
 
 ## Textos de registro
-O usuário cola as abas de textos no painel uma vez; elas ficam salvas só no navegador dele. Depois da análise, o painel sugere os textos da situação. O clique insere na mensagem do chamado e não envia. Não coloque os textos neste repositório.
+O usuário escolhe a planilha em .xlsx (ou cola as abas) uma vez; os textos ficam salvos só no navegador dele. Depois da análise, o painel sugere os textos da situação. O clique insere na mensagem do chamado e não envia. Não coloque os textos neste repositório.
 
 ## Ainda manual
 Ler dispositivos conectados e splitter, otimizar/trocar canal.
