@@ -37,6 +37,7 @@ async function fontes(fams){
   return out;
 }
 /* cor da pilula: verde | vermelho | outro */
+function protocolo(){var m=tx(q('app-attendance-header .protocol-number')).match(/\d{6,}/);return m?m[0]:'';}
 function pilula(){
   var P=q('app-route-tag .route-status');if(!P)return null;
   var n=q('[aria-label="nomeStatusRota"]',P),c=q('.route-circle',P);
@@ -50,7 +51,7 @@ async function b64(u){
   return new Promise(function(k){var f=new FileReader();f.onload=function(){k(f.result);};f.readAsDataURL(b);});
 }
 /* els: elementos a desenhar; medir: elementos que definem o recorte; box/off: lista rolada */
-async function desenha(els,medir,fundo,P,box,off){
+async function desenha(els,medir,fundo,P,box,off,folga){
   var fams=[],imgs=[];
   function clone(n){
     if(n.nodeType===3)return n.cloneNode();
@@ -59,6 +60,13 @@ async function desenha(els,medir,fundo,P,box,off){
     for(var i=0;i<cs.length;i++)t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';
     cs.fontFamily.split(',').forEach(function(x){x=x.replace(/["']/g,'').trim();if(fams.indexOf(x)<0)fams.push(x);});
     c.removeAttribute('class');if(n.tagName==='IMG'){c.removeAttribute('srcset');imgs.push([c,n.currentSrc||n.src]);}c.setAttribute('style',t+'transition:none;animation:none;');
+    /* o aviso pode crescer se o texto quebrar em mais linhas */
+    if(n.tagName==='DIV'&&n.closest('.card-popup')){c.style.minHeight=cs.height;c.style.height='auto';c.style.bottom='auto';c.style.setProperty('block-size','auto');}
+    /* texto de uma linha na tela continua em uma linha, mesmo com outra fonte */
+    if(Array.prototype.some.call(n.childNodes,function(k){return k.nodeType===3&&k.data.trim();})){
+      var g=D.createRange();g.selectNodeContents(n);var b=g.getBoundingClientRect();
+      if(b.height&&b.height<parseFloat(cs.fontSize)*1.9)c.style.whiteSpace='nowrap';
+    }
     var to=c;
     if(n===box){c.style.overflow='hidden';to=D.createElement('div');to.setAttribute('style','position:relative;top:'+(-off)+'px;width:'+box.clientWidth+'px');c.style.display='block';c.append(to);}
     n.childNodes.forEach(function(k){var z=clone(k);if(z)to.append(z);});
@@ -66,10 +74,10 @@ async function desenha(els,medir,fundo,P,box,off){
   }
   var rs=medir.map(function(e){return e.getBoundingClientRect();});
   function lim(f,k){return f.apply(null,rs.map(function(x){return x[k];}));}
-  var l=lim(Math.min,'left')-P,t=lim(Math.min,'top')-P,W=Math.ceil(lim(Math.max,'right')-l+P),H=Math.ceil(lim(Math.max,'bottom')-t+P);
+  var l=lim(Math.min,'left')-P,t=lim(Math.min,'top')-P,W=Math.ceil(lim(Math.max,'right')-l+P),H=Math.ceil(lim(Math.max,'bottom')-t+P+(folga||0));
   var root=D.createElement('div');root.setAttribute('style','position:relative;width:'+W+'px;height:'+H+'px;background:'+fundo+';overflow:hidden');
   els.map(function(e){return [e,e.getBoundingClientRect()];}).forEach(function(x){var w=D.createElement('div'),c=clone(x[0]);w.setAttribute('style','position:absolute;left:'+(x[1].left-l)+'px;top:'+(x[1].top-t)+'px;width:'+x[1].width+'px;height:'+x[1].height+'px');c.style.margin='0';w.append(c);root.append(w);});
-  await Promise.all(imgs.map(async function(x){try{x[0].setAttribute('src',await b64(x[1]));}catch(e){x[0].removeAttribute('src');}}));
+  await Promise.all(imgs.map(async function(x){try{x[0].setAttribute('src',await b64(x[1]));}catch(e){x[0].removeAttribute('src');x[0].removeAttribute('alt');}}));
   var stl=D.createElement('style');stl.textContent=await fontes(fams);root.prepend(stl);
   var K=2,xml=new XMLSerializer().serializeToString(root).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W*K+'" height="'+H*K+'" viewBox="0 0 '+W+' '+H+'"><foreignObject width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
@@ -83,13 +91,17 @@ async function desenha(els,medir,fundo,P,box,off){
 
 var TIPOS={
   rota:{nome:'pilula_rota',rotulo:'da pílula',
-    pronto:function(){var p=pilula();return p&&p.cor==='vermelho'&&(p.aviso||soPilula);},
-    espera:'Pílula vermelha, mas o aviso está fechado. Clique no ícone ao lado do texto da pílula para abrir o aviso.',falta:'O aviso da pílula não abriu.',
-    faz:function(){var p=pilula();return desenha([p.P],p.aviso?[p.P,p.aviso].concat(qa('*',p.aviso)):[p.P],'#001550',12);},
+    pronto:function(){var p=pilula();return p&&p.cor==='vermelho'&&protocolo()&&(p.aviso||soPilula);},
+    espera:function(){return protocolo()?'Pílula vermelha, mas o aviso está fechado. Clique no ícone ao lado do texto da pílula para abrir o aviso.':'Esperando o protocolo carregar...';},
+    falta:function(){return protocolo()?'O aviso da pílula não abriu.':'O protocolo não carregou.';},
+    faz:function(){
+      /* pilula com aviso + card do protocolo, cada um preso na posicao da tela */
+      var p=pilula(),c=q('app-attendance-header .protocol-number').closest('.status-card');
+      return desenha([c,p.P],[p.P,c].concat(p.aviso?[p.aviso].concat(qa('*',p.aviso)):[]),'#001550',12,null,0,p.aviso?24:0);},
     vale:function(){var p=pilula();return p&&p.cor==='vermelho';}},
   hk:{nome:'hakuna_matata',rotulo:'hakuna matata',
     pronto:function(){var g=alvo();return g.A&&g.B&&g.S&&pppoe();},
-    espera:'Esperando o sinal e o PPPoE carregarem...',falta:'O sinal ou o PPPoE não carregou.',
+    espera:function(){return 'Esperando o sinal e o PPPoE carregarem...';},falta:function(){return 'O sinal ou o PPPoE não carregou.';},
     faz:function(){
       var g=alvo(),box=rola(g.S,g.A),line=qa('span',g.S).filter(function(x){return /^Estado:/i.test(tx(x));})[0];
       var off=box?Math.min(box.scrollHeight-box.clientHeight,box.scrollTop+line.getBoundingClientRect().top-box.getBoundingClientRect().top):0;
@@ -117,7 +129,7 @@ host.addEventListener('yd-close',fechar);
 function chave(){return location.pathname+'|'+D.title;}
 function enviado(t,v){var k='yd-'+t+':'+chave();try{if(v)sessionStorage.setItem(k,'1');return sessionStorage.getItem(k)==='1';}catch(e){return false;}}
 function nome(t){var n=new Date(),z=function(x){return String(x).padStart(2,'0');};
-  return TIPOS[t].nome+'_'+n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate())+'_'+z(n.getHours())+'-'+z(n.getMinutes())+'-'+z(n.getSeconds())+'.png';}
+  return TIPOS[t].nome+'_'+(protocolo()?protocolo()+'_':'')+n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate())+'_'+z(n.getHours())+'-'+z(n.getMinutes())+'-'+z(n.getSeconds())+'.png';}
 async function modo(sel){var e=q(sel);if(e)return e;var b=q('#toggle_upload');if(b)b.click();return until(function(){return q(sel);},3000);}
 
 async function envia(tipo,forca){
@@ -128,11 +140,11 @@ async function envia(tipo,forca){
   function segue(){if(!vivo||cancel)throw new Error('Envio cancelado.');if(chave()!==k)throw new Error('O chamado aberto mudou. Nada foi enviado.');}
   try{
     if(!forca&&enviado(tipo))throw new Error('O print '+T.rotulo+' deste chamado já foi enviado. Para repetir, clique em Refazer e enviar.');
-    if(!T.pronto()){say(T.espera);bP.hidden=tipo!=='rota';}
+    if(!T.pronto()){say(T.espera());bP.hidden=tipo!=='rota';}
     var pronto=await until(function(){return !vivo||cancel||chave()!==k||!T.vale()||T.pronto();},45000);
     bP.hidden=true;segue();
     if(!T.vale())throw new Error('A pílula não está mais vermelha. Nada foi enviado.');
-    if(!pronto)throw new Error(T.falta+' Nada foi enviado.');
+    if(!pronto)throw new Error(T.falta()+' Nada foi enviado.');
     if(tipo==='rota')mostra(pilula());
     await wait(300);segue();
     say('Gerando o print...');
@@ -156,6 +168,7 @@ async function envia(tipo,forca){
 }
 function mostra(p){
   inf.hidden=false;inf.className='i '+p.cor;inf.replaceChildren(el('b','',p.t));
+  if(protocolo())inf.append(el('div','','Protocolo #'+protocolo()));
   if(p.aviso)qa('.card-popup__text__date',p.aviso).forEach(function(x){inf.append(el('div','',tx(x)));});
 }
 async function inicio(){
