@@ -88,13 +88,13 @@ function diagnostico(ts){
     /* unico caso que consulta o splitter; a conclusao sai junto com ele */
     else if(sem&&los)passo='splitter';
     else if(sem){passo='conferir';add('erro','ONU sem sinal','O hakuna não mostra LOS nem falha de energia. '+de);}
-    else{passo='conferir';add('atencao','O hakuna não mostrou o sinal da ONU',(los?'Há LOS nos testes. ':'')+de);}
+    else passo='consultar';
   }else{
     if(en.length)en.forEach(function(t){add('atencao','Falha de energia registrada, mas a ONU tem sinal',det(t));});
     add(ruim(sg)?'atencao':'ok','ONU com sinal'+(ruim(sg)?', mas fora do esperado':''),'RX Local '+a+' | RX Remoto '+b);
     passo='testar';
   }
-  return {passo:passo,itens:its,estado:est,irregular:!!lido&&ruim(sg),olt:its.some(function(x){return x.t==='OLT em manutenção';})};
+  return {passo:passo,itens:its,estado:est,los:los,irregular:!!lido&&ruim(sg),olt:its.some(function(x){return x.t==='OLT em manutenção';})};
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
 var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok'.split(' ');
@@ -207,7 +207,7 @@ var TIPOS={
 /* ---- painel ---- */
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
-st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.q select,.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}summary{cursor:pointer;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
+st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.bu{position:relative;margin-bottom:9px}.bu svg{position:absolute;left:9px;top:8px;width:16px;height:16px;fill:none;stroke:#46505f;stroke-width:1.6;stroke-linecap:round}.bu input{width:100%;font-size:13px;padding:7px 8px 7px 31px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}button.c{padding:4px 9px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}button.c[aria-pressed=true]{background:#001550;border-color:#001550;color:#fff}.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}summary{cursor:pointer;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
 var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
@@ -216,7 +216,10 @@ var bI=btn('Iniciar análise',function(){analisa();},'m'),bX=btn('Cancelar envio
   bP=btn('Enviar só a pílula',function(){soPilula=true;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar);
 bX.hidden=bR.hidden=bP.hidden=inf.hidden=true;
 h.append(el('span','','YoAssist'),btn('Fechar',fechar));
-r.append(bI,bR,bP,bX,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);D.body.appendChild(host);
+r.append(bI,bR,bP,bX,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);
+/* digitar no painel nao aciona atalhos do Yoda */
+['keydown','keypress','keyup'].forEach(function(e){p.addEventListener(e,function(x){x.stopPropagation();});});
+D.body.appendChild(host);
 var vivo=true,cancel=false,rodando=false,soPilula=false,ultimo='rota';
 /* posicao e tamanho */
 var TENTA=3; /* consultas ao splitter quando ninguem aparece com sinal */
@@ -311,7 +314,7 @@ function foto(){
   var k=chave(),n=tx(sel()),anexo=!!q('input#upload'),rol=[D.scrollingElement].concat(qa('.outlet,.fiber-card__body,brisanet-config-report .card *')).filter(function(e){return e&&(e.scrollTop||e===D.scrollingElement);}).map(function(e){return [e,e.scrollTop];});
   return async function(mantemAnexo){
     if(chave()!==k)return;
-    await fechaSp();await fechaGer();
+    await fechaSin();await fechaSp();await fechaGer();
     if(chave()!==k)return;
     var a=sel(),b=n&&abas().filter(function(x){return tx(x)===n;})[0];
     if(b&&a!==b){var c=q('.fiber-card__body'),h=c?c.innerHTML:'';b.click();await until(function(){var d=q('.fiber-card__body');return d&&d.innerHTML!==h;},3000);}
@@ -340,13 +343,21 @@ async function analisa(){
       if(pend&&ts.length)throw new Error('Os testes do hakuna não terminaram de carregar. Inicie a análise de novo.');
       dg=diagnostico(ts);dg.itens.forEach(item);
       var passo=dg.passo,mac='';
+      if(passo==='consultar'){
+        say('3/3 O hakuna não mostrou o sinal. Consultando o sinal da ONU...');
+        var cs=await consultaSinal(k),de=dg.estado?' Estado da ONU: '+dg.estado+'.':'';
+        if(cs.tem){item({st:'ok',t:'ONU com sinal',d:rx(cs)+', pelo Consultar sinal. O hakuna não mostrou o sinal.'});passo='testar';}
+        else if(cs.sem&&dg.los)passo='splitter';
+        else if(cs.sem){item({st:'erro',t:'ONU sem sinal',d:'Pelo Consultar sinal. O hakuna não mostra LOS nem falha de energia.'+de});passo='conferir';}
+        else{item({st:'atencao',t:'Sinal da ONU não verificado',d:'O hakuna não mostrou o sinal. '+cs.erro+de});passo='conferir';}
+      }
       if(passo==='splitter'){
         say('3/3 Consultando o splitter...');
         var sp=conclui(dg,await splitter(k));sp.itens.forEach(item);passo=sp.passo;
       }
       if(passo==='testar'){
         say('3/3 Verificando a gerência do roteador...');
-        var g=await gerencia(k);passo=g.passo;mac=g.mac;g.itens.forEach(item);
+        var g=await gerencia(k);passo=g.passo==='conferir'?'roteador':g.passo;mac=g.mac;g.itens.forEach(item);
       }
       say('Análise concluída.');
       opcoes(passo,mac,k,dg.olt?['olt']:[],dg.irregular);
@@ -448,18 +459,53 @@ function formTextos(sits){
   var a=campo('Protocolos_Categorias'),b=campo('Protocolos_Cards'),w=el('div','r');
   w.append(btn('Salvar textos',function(){try{pronto(importa(tabela(a.value),tabela(b.value)));}catch(e){say(e.message,1);}}));o.append(w);
 }
+/* sem card com o titulo certo: procura por palavras em titulo, categoria e texto */
+var PAL={individual:['fibra rompida','rompimento'],fibra:['rota inoperante','rompimento'],rota:['rota inoperante'],olt:['olt','manutencao'],energia:['energia','tomada','desligad','falha de liga'],los:['los','sem sinal'],
+  irregular:['sinal irregular','sinal alto','atenuad'],gerencia:['gerencia'],cabo:['cabo'],normal:['sem acesso','lentidao'],semsinal:['sem sinal','los','sem acesso'],roteador:['gerencia','roteador']};
+function tem(t,w){return (' '+t).indexOf(' '+w)>=0;}
+function sugestoes(x,sits){
+  var a=x.cards.filter(function(b){return sits.some(function(s){return TIT[s]&&TIT[s].test(nor(b.titulo));});});
+  var f=sits.filter(function(s){return !x.cards.some(function(b){return TIT[s]&&TIT[s].test(nor(b.titulo));});}),p=[];
+  x.cards.forEach(function(b){
+    if(a.indexOf(b)>=0)return;
+    var c=x.cats.filter(function(y){return y.id===b.cat;})[0],n=0;
+    f.forEach(function(s){(PAL[s]||[]).forEach(function(w){n+=(tem(nor(b.titulo),w)?3:0)+(c&&tem(nor(c.nome),w)?2:0)+(tem(nor(b.texto),w)?1:0);});});
+    if(n)p.push([n,b]);
+  });
+  p.sort(function(m,n){return n[0]-m[0];});
+  return a.concat(p.slice(0,4).map(function(y){return y[1];}));
+}
 function textos(sits){
   var x=lido();if(!x){formTextos(sits);return;}
-  var c=el('div','q'),g=el('div'),l=el('label','','Outra categoria'),se=el('select');tb.replaceChildren(c);
-  var sug=x.cards.filter(function(b){return (sits||[]).some(function(a){return TIT[a]&&TIT[a].test(nor(b.titulo));});});
-  function lista(t,k,vazio){
-    var z=el('div','r');k.forEach(function(b){var y=btn(b.titulo,function(){insere(b.texto);});y.title=b.texto;z.append(y);});
-    g.replaceChildren(el('b','',t),k.length?z:el('div','',vazio));
+  var c=el('div','q'),g=el('div'),cz=el('div','r'),bu=el('div','bu'),i=el('input'),sel=null;tb.replaceChildren(c);
+  var sug=sugestoes(x,sits||[]);
+  function cartoes(t,k,vazio){
+    var z=el('div','r'),max=30;k.slice(0,max).forEach(function(b){var y=btn(b.titulo,function(){insere(b.texto);});y.title=b.texto;z.append(y);});
+    g.append(el('b','',t),k.length?z:el('div','',vazio));
+    if(k.length>max)g.append(el('div','','Mais '+(k.length-max)+'. Digite outra palavra para filtrar.'));
   }
-  function sugere(){lista('Registro sugerido',sug,'Nenhum texto para esta situação. Escolha uma categoria.');}
-  se.append(new Option('Escolher...',''));x.cats.forEach(function(a){se.append(new Option(a.nome,a.id));});
-  se.onchange=function(){var a=x.cats.filter(function(y){return y.id===se.value;})[0];if(a)lista(a.nome,x.cards.filter(function(b){return b.cat===a.id;}),'Nenhum texto nesta categoria.');else sugere();};
-  sugere();l.append(se);var z=el('div','r');z.append(btn('Atualizar textos',function(){formTextos(sits);}));c.append(g,l,z);
+  function mostraT(){
+    var w=nor(i.value).split(' ').filter(Boolean),cs=x.cats;
+    g.replaceChildren();
+    function bate(t){t=nor(t);return w.every(function(y){return t.indexOf(y)>=0;});}
+    if(w.length){
+      cs=x.cats.filter(function(a){return bate(a.nome);});
+      var k=x.cards.filter(function(b){var a=x.cats.filter(function(y){return y.id===b.cat;})[0];return bate(b.titulo+' '+b.texto+' '+(a?a.nome:''));});
+      /* titulo primeiro, depois texto */
+      k=k.filter(function(b){return bate(b.titulo);}).concat(k.filter(function(b){return !bate(b.titulo);}));
+      cartoes('Resultados ('+k.length+')',k,'Nada encontrado.');
+    }else if(sel)cartoes(sel.nome,x.cards.filter(function(b){return b.cat===sel.id;}),'Nenhum texto nesta categoria.');
+    else cartoes('Registro sugerido',sug,'Nenhum texto combina com esta situação. Pesquise ou escolha uma categoria.');
+    cz.replaceChildren();
+    cs.forEach(function(a){var y=btn(a.nome,function(){sel=sel===a&&!w.length?null:a;i.value='';mostraT();},'c');y.setAttribute('aria-pressed',String(sel===a&&!w.length));cz.append(y);});
+    ct.hidden=!cs.length;
+  }
+  var N='http://www.w3.org/2000/svg',v=D.createElementNS(N,'svg'),d=D.createElementNS(N,'path');
+  v.setAttribute('viewBox','0 0 16 16');v.setAttribute('aria-hidden','true');d.setAttribute('d','M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2m3.6 8.6L14 14');v.append(d);
+  i.type='search';i.placeholder='Pesquisar categoria ou texto';i.setAttribute('aria-label','Pesquisar categoria ou texto');i.oninput=function(){sel=null;mostraT();};
+  bu.append(v,i);var ct=el('b','','Categorias'),z=el('div','r');ct.style.marginTop='10px';
+  z.append(btn('Atualizar textos',function(){formTextos(sits);}));
+  c.append(bu,g,ct,cz,z);mostraT();
 }
 /* coloca o texto na caixa de mensagem; nao envia */
 async function insere(t){
@@ -485,6 +531,53 @@ function caixa(t,d,passos,bts){
   if(bts){var z=el('div','r');z.append.apply(z,bts);c.append(z);}
   lst.append(c);c.scrollIntoView({block:'nearest'});return c;
 }
+/* Consultar sinal: usado quando o hakuna nao mostra o sinal ou o splitter vem todo sem sinal */
+var jSin=null,colSin='';
+function janelas(){return qa('.ant-modal,.ant-drawer-content,.cdk-overlay-pane').filter(function(e){return visivel(e)&&tx(e)&&!q('.ant-tooltip',e);});}
+async function fechaSin(){
+  var e=jSin;if(!e)return;
+  if(e.isConnected&&visivel(e)){
+    var b=q('.ant-modal-close,.ant-drawer-close',e)||qa('button',e).filter(function(x){return /^fechar$/i.test(tx(x));})[0];
+    if(b){b.click();await until(function(){return !e.isConnected||!visivel(e);},3000);}
+  }
+  jSin=null;
+}
+/* RX/sinal seguido de valor negativo; TX nunca conta como sinal */
+function leSin(t){
+  var o={l:null,r:null,sem:/sem sinal/i.test(t)};
+  function pega(re){var m=t.match(re);if(!m)return null;var n=parseFloat(m[1].replace(',','.'));return n<=-5&&n>=-60?n:null;}
+  o.l=pega(/(?:rx|sinal)\s*(?:local|\(?onu\)?)\D{0,20}?(-\d+(?:[.,]\d+)?)/i);
+  o.r=pega(/(?:rx|sinal)\s*(?:remot[oa]|\(?olt\)?)\D{0,20}?(-\d+(?:[.,]\d+)?)/i);
+  if(o.l===null&&o.r===null)o.l=pega(/\brx\b(?!\s*(?:local|remot))[^\d-]{0,20}(-\d+(?:[.,]\d+)?)/i);
+  o.tem=o.l!==null||o.r!==null;if(o.tem)o.sem=false;
+  if(!o.tem&&/(?:rx|sinal)\s*local\D{0,20}?(?:--|0(?:[.,]0+)?(?![\d.,]))/i.test(t))o.sem=true;
+  return o;
+}
+async function consultaSinal(k){
+  function v2(){if(!vivo)throw null;if(chave()!==k)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');}
+  var o={tem:false,sem:false,erro:''},b,hk=function(){var t=testes().filter(function(x){return /^Checagem de Sinal/i.test(x.nome);})[0];return t?t.tudo:'';};
+  try{b=await botao('Consultar sinal',k,'onu');}catch(e){v2();o.erro=e.message;return o;}
+  v2();
+  var antes=janelas(),av=avisos(),h0=hk(),ant=null,desde=Date.now(),t='',onde='';
+  b.click();
+  await until(function(){
+    if(!vivo||chave()!==k)return true;
+    var e=janelas().filter(function(x){return antes.indexOf(x)<0;}).filter(function(x,i,a){return !a.some(function(y){return y!==x&&y.contains(x);});})[0];
+    if(e){jSin=e;t=(e.innerText||'').replace(/\s+/g,' ').trim();onde='janela';if(qa('.ant-spin-spinning,.anticon-loading,[class*=skeleton]',e).some(visivel))return false;}
+    else if(hk()!==h0){t=hk();onde='hakuna';}
+    else{var n=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x);})[0];if(n){t=tx(n);onde='aviso';}}
+    if(!t)return false;
+    if(t!==ant){ant=t;desde=Date.now();}
+    var z=leSin(t),p=Date.now()-desde;
+    return z.tem||z.sem?p>=1500:p>=10000;},45000);
+  v2();
+  var z=leSin(t);o.l=z.l;o.r=z.r;o.tem=z.tem;o.sem=z.sem;
+  if(!t)o.erro='O Yoda não respondeu ao Consultar sinal.';
+  else if(!o.tem&&!o.sem){o.erro=onde==='aviso'?'Consultar sinal: '+t:'Não reconheci o resultado do Consultar sinal.';if(jSin)colSin=coleta().t;}
+  await fechaSin();
+  return o;
+}
+function rx(o){return 'RX Local '+(o.l==null?'--':o.l)+' | RX Remoto '+(o.r==null?'--':o.r);}
 /* consulta o splitter e le a tabela ONUs do Splitter */
 function janelaSp(){return qa('.ant-modal,.cdk-overlay-pane').filter(function(e){return visivel(e)&&/ONUs do Splitter/i.test(tx(e));}).pop()||null;}
 async function fechaSp(){
@@ -533,6 +626,8 @@ async function splitter(k){
     await fechaSp();
     o.L=L;o.n=t;o.eu=L.filter(function(x){return x.s===o.ser;})[0]||null;
     if(o.eu&&L.some(com))break;
+    /* caixa toda sem sinal pode ser bug do splitter: confirma pelo Consultar sinal antes de repetir */
+    if(!o.sin){say('3/3 Splitter sem resposta útil. Consultando o sinal da ONU...');o.sin=await consultaSinal(k);if(o.sin.tem)break;}
   }
   if(!o.ser)o.erro='Não achei o número de série da ONU no Yoda.';
   else if(!o.L.length)o.erro='O splitter não retornou nenhuma ONU.';
@@ -546,17 +641,22 @@ function conclui(dg,o){
   function add(st,t,d){its.push({st:st,t:t,d:d||''});}
   function fim(p){return {passo:p,itens:its};}
   var est=dg.estado?'Estado da ONU: '+dg.estado+'.':'';
-  if(o.erro){add('erro','ONU sem sinal, com LOS',est);add('atencao','Splitter não analisado',o.erro);return fim('conferir');}
+  if(o.sin&&o.sin.tem){
+    add('ok','ONU com sinal',rx(o.sin)+', pelo Consultar sinal. '+(o.erro?o.erro:'O splitter mostra a caixa toda sem sinal e parece desatualizado.'));
+    return fim('testar');
+  }
+  var cs=o.sin?(o.sin.sem?' O Consultar sinal também mostra sem sinal.':' '+o.sin.erro):'';
+  if(o.erro){add('erro','ONU sem sinal, com LOS',est+cs);add('atencao','Splitter não analisado',o.erro);return fim('conferir');}
   var N=o.out.length,sem=N-o.oc,res=N?o.oc+' de '+N+(N===1?' outro cliente':' outros clientes')+' da caixa com sinal.':'Este é o único cliente na caixa.';
   if(o.tem){
     add('ok','ONU com sinal no splitter','Sinal Local '+(o.eu.l===null?'--':o.eu.l)+' | Sinal Remoto '+(o.eu.r===null?'--':o.eu.r)+'. O hakuna mostra sem sinal e pode estar desatualizado.');
     return fim('testar');
   }
   if(N&&!o.oc){
-    add('erro','Todos os clientes da caixa sem sinal','Nenhuma das '+(N+1)+' ONUs tem sinal, em '+o.n+' consultas. Possível rota inoperante, ou splitter desatualizado. '+est);
+    add('erro','Todos os clientes da caixa sem sinal','Nenhuma das '+(N+1)+' ONUs tem sinal, em '+o.n+' consultas. Possível rota inoperante, ou splitter desatualizado. '+est+cs);
     return fim('todos');
   }
-  add('erro','Possível LOS',est+' Sem falha de energia no hakuna.');
+  add('erro','Possível LOS',est+' Sem falha de energia no hakuna.'+cs);
   add(sem?'atencao':'erro',!N?'Único cliente na caixa':sem?'Mais '+sem+(sem===1?' cliente sem sinal':' clientes sem sinal')+' na caixa':'Só este cliente está sem sinal',res+(sem?' Pode ser um problema na caixa.':''));
   return fim('los');
 }
@@ -618,7 +718,7 @@ function opcoes(passo,mac,k,extra,irregular){
   var at=null;function nova(){if(at)at.remove();at=caixa.apply(null,arguments);}
   function volta(){return btn('Voltar',function(){if(!rodando)menu();});}
   function menu(){
-    tx1(passo==='gerencia'?['gerencia']:irregular?['irregular']:passo==='todos'?['rota']:/^(energia|los|normal)$/.test(passo)?[passo]:[]);
+    tx1(passo==='gerencia'?['gerencia']:irregular?['irregular']:passo==='todos'?['rota']:passo==='conferir'?['semsinal']:/^(energia|los|normal|roteador)$/.test(passo)?[passo]:[]);
     if(passo==='gerencia'){
       nova('O que aparece nos dispositivos conectados?','Procure o MAC '+(mac||'do roteador')+' nos dispositivos conectados na ONU.',null,[
         btn('MAC certo na LAN 1',function(){
@@ -711,7 +811,7 @@ async function procede(k){
 }
 async function coletar(){
   var c;
-  try{c=coleta();if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
+  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
   try{await navigator.clipboard.writeText(c.t);say('Tela copiada ('+c.t.length+' caracteres)'+(c.jan?'.':', mas não achei nenhuma janela aberta.')+' Confira se não sobrou dado de cliente antes de enviar.');}
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
