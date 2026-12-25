@@ -28,6 +28,8 @@ No fim, a página volta ao estado inicial: janelas fechadas, mesma aba e mesma r
 Só roda depois do clique no painel.
 - Falha de gerência com o MAC certo na LAN 1: reinicia a ONU, espera 2 minutos (`ESPERA`) ativa a ONU e ativa o roteador. Para se o Yoda retornar erro, se a confirmação for diferente da esperada ou se o chamado mudar.
 
+- Tudo normal (lentidão ou quedas): Configurações da rede > Otimizar canal > Otimizar, espera o aviso "Otimizando canal..." e lê os novos canais. Se o aviso some e os canais não aparecem, trata como erro e orienta a troca manual.
+
 ## Textos de registro
 Botão **Textos** > **Adicionar textos**: aceita .xlsx, .docx, .pdf, .txt, .md, .csv e imagens (também PDF escaneado, por OCR). O painel separa em categoria, título e mensagem, por regras e palavras-chave, e mostra uma tela de conferência; nada é salvo antes do clique.
 
@@ -37,7 +39,7 @@ Botão **Textos** > **Adicionar textos**: aceita .xlsx, .docx, .pdf, .txt, .md, 
 - Depois da análise, o painel sugere os textos da situação, com pesquisa e botões de categoria. O clique insere na mensagem do chamado e não envia.
 
 ## Ainda manual
-Ler dispositivos conectados, otimizar/trocar canal.
+Ler dispositivos conectados e trocar o canal manualmente (1, 6 ou 11).
 
 ## Coletar tela
 Copia a estrutura das janelas abertas com os dados pessoais mascarados, para programar os próximos passos.

@@ -317,7 +317,7 @@ function foto(){
   var k=chave(),n=tx(sel()),anexo=!!q('input#upload'),rol=[D.scrollingElement].concat(qa('.outlet,.fiber-card__body,brisanet-config-report .card *')).filter(function(e){return e&&(e.scrollTop||e===D.scrollingElement);}).map(function(e){return [e,e.scrollTop];});
   return async function(mantemAnexo){
     if(chave()!==k)return;
-    await fechaSin();await fechaSp();await fechaGer();
+    await fechaSin();await fechaSp();await fechaGer();await fechaCan();
     if(chave()!==k)return;
     var a=sel(),b=n&&abas().filter(function(x){return tx(x)===n;})[0];
     if(b&&a!==b){var c=q('.fiber-card__body'),h=c?c.innerHTML:'';b.click();await until(function(){var d=q('.fiber-card__body');return d&&d.innerHTML!==h;},3000);}
@@ -1064,20 +1064,20 @@ function opcoes(passo,mac,k,extra,irregular){
         btn('MAC não aparece',function(){nova('Roteador não encontrado','Verifique com o cliente se o roteador está ligado e com o cabo da ONU conectado. Depois, inicie a análise de novo.',null,[volta()]);}),
         btn('Vários com o mesmo MAC',function(){tx1(['cabo']);nova('Possível cabo na porta errada','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN.',null,[volta()]);})]);
     }else if(passo==='normal'){
-      nova('Opção: otimizar o canal do Wi-Fi','Ainda manual: use Otimizar canal no Yoda. Se der erro, troque o canal entre 1, 6 e 11.');
+      nova('Procedimento: otimizar canal','Para lentidão ou quedas. O Yoda escolhe canais melhores no 2.4 GHz e no 5.8 GHz. O Wi-Fi do cliente pode cair por alguns segundos.',null,[btn('Iniciar procedimento',function(){canal(k);},'m')]);
     }
   }
   menu();
 }
 function visivel(e){var b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>0&&b.height>0&&c.visibility!=='hidden';}
 /* acha o botao na aba certa do card: ONU e roteador tem, os dois, um "Reiniciar" */
-var ABAS={onu:/^Informa..es ONU$/i,roteador:/^Informa..es Roteador$/i};
+var ABAS={onu:/^Informa..es ONU$/i,roteador:/^Informa..es Roteador$/i,rede:/^Configura..es da rede$/i};
 async function botao(n,k,aba){
   if(chave()!==k)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');
   function guia(){return qa('.fiber-card ion-tab button').filter(function(b){return ABAS[aba].test(tx(b))&&visivel(b);});}
   function naAba(){var g=guia();return g.length===1&&/tab-selected/.test(g[0].className);}
   function acha(){return naAba()?qa('.fiber-card button').filter(function(b){return !b.closest('ion-tab')&&(b.getAttribute('data-testid')==='btn-'+n||tx(b)===n)&&visivel(b);}):[];}
-  if(guia().length!==1)throw new Error('Não achei a aba '+(aba==='onu'?'Informações ONU':'Informações Roteador')+' (ou há mais de uma na tela).');
+  if(guia().length!==1)throw new Error('Não achei a aba '+({onu:'Informações ONU',roteador:'Informações Roteador',rede:'Configurações da rede'})[aba]+' (ou há mais de uma na tela).');
   if(!naAba()){
     var c=q('.fiber-card__body'),antes=c?c.innerHTML:'';
     guia()[0].click();
@@ -1086,7 +1086,7 @@ async function botao(n,k,aba){
   }
   await until(function(){return acha().length;},8000);
   /* o conteudo da aba tem de ser o da aba: ONU tem Consultar sinal, roteador tem Verificar gerencia */
-  var marca=aba==='onu'?'Consultar sinal':'Verificar gerência';
+  var marca={onu:'Consultar sinal',roteador:'Verificar gerência',rede:'Dispositivos conectados'}[aba];
   if(!qa('.fiber-card button').some(function(b){return tx(b)===marca||b.getAttribute('data-testid')==='btn-'+marca;}))throw new Error('O conteúdo da aba não carregou.');
   var x=acha();
   if(!x.length)throw new Error('Botão '+n+' não encontrado no Yoda.');
@@ -1109,8 +1109,73 @@ async function comando(n,pergunta,k,segue,aba){
   var nv=null;
   await until(function(){nv=avisos().filter(function(x){return antes.indexOf(x)<0&&tx(x);})[0];return nv;},20000);
   if(!nv)return {t:'comando enviado, sem resposta visível do Yoda',ok:null};
-  var ruim=!!q('.ant-message-error,.ant-message-warning,.anticon-close-circle,.anticon-exclamation-circle,.ant-notification-notice-icon-error,.ant-notification-notice-icon-warning',nv)||/erro|falh|n[aã]o foi poss/i.test(tx(nv));
+  var ruim=avisoRuim(nv);
   return {t:tx(nv),ok:!ruim};
+}
+function avisoRuim(nv){
+  return !!q('.ant-message-error,.ant-message-warning,.anticon-close-circle,.anticon-exclamation-circle,.ant-notification-notice-icon-error,.ant-notification-notice-icon-warning',nv)||/erro|falh|n[aã]o foi poss/i.test(tx(nv));
+}
+/* Configuracoes da rede > Otimizar canal: le a janela de resultado ou o erro no canto */
+var colCan='';
+function janelaCan(){return qa('.ant-modal,.cdk-overlay-pane').filter(function(e){return visivel(e)&&/Otimizar canal/i.test(tx(e))&&/Novo canal/i.test(tx(e));}).pop()||null;}
+/* pergunta "Deseja continuar?" com Cancelar e Otimizar */
+function perguntaCan(){return qa('.ant-modal,.cdk-overlay-pane,.ant-popover').filter(function(e){return visivel(e)&&/Otimizar canal/i.test(tx(e))&&/Deseja continuar/i.test(tx(e))&&!/Novo canal/i.test(tx(e));}).pop()||null;}
+function botCan(e,re){return e?qa('button',e).filter(function(x){return re.test(tx(x))&&visivel(x);}):[];}
+function otimizando(){return qa('.cdk-overlay-container,.ant-message,.ant-message-notice').some(function(e){return /Otimizando canal/i.test(tx(e));});}
+async function fechaCan(){
+  var pg=botCan(perguntaCan(),/^cancelar$/i);if(pg.length===1){pg[0].click();await until(function(){return !perguntaCan();},3000);}
+  var e=janelaCan();if(!e)return;
+  var b=qa('button',e).filter(function(x){return /^fechar$/i.test(tx(x));})[0]||q('.ant-modal-close',e);
+  if(b){b.click();await until(function(){return !janelaCan();},3000);}
+}
+function leCan(e){
+  var t=(e.innerText||'').replace(/\s+/g,' ');
+  function f(re){var m=t.match(re);return m?{c:m[1],p:m[2]}:null;}
+  return {a:f(/2[.,]4\s*GHz\s*Novo canal ap[oó]s otimiza[cç][aã]o\s*(\d+)\s*Pontua[cç][aã]o\s*(\d+)/i),b:f(/5(?:[.,]\d)?\s*GHz\s*Novo canal ap[oó]s otimiza[cç][aã]o\s*(\d+)\s*Pontua[cç][aã]o\s*(\d+)/i)};
+}
+async function canal(k){
+  if(rodando)return;
+  rodando=true;bI.disabled=bH.disabled=true;bR.hidden=true;lst.replaceChildren();th.replaceChildren();
+  var volta=foto(),comecou=false;
+  function v2(){if(!vivo)throw null;if(chave()!==k)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');}
+  function falha(d,manual){
+    item({st:'erro',t:'Otimizar canal não funcionou',d:d});
+    if(manual)caixa('Troca manual do canal','Faça no Yoda, só no 2.4 GHz:',['Veja o canal atual','Troque para 1, 6 ou 11, diferente do atual','Peça para o cliente testar'],[btn('Tentar otimizar de novo',function(){canal(k);})]);
+  }
+  try{
+    say('Otimizando o canal do Wi-Fi...');
+    await fechaCan();
+    var b=await botao('Otimizar canal',k,'rede');v2();
+    var av=avisos();
+    b.click();
+    await until(function(){return !vivo||chave()!==k||botCan(perguntaCan(),/^otimizar$/i).length===1;},10000);
+    v2();
+    var sim=botCan(perguntaCan(),/^otimizar$/i);
+    if(sim.length!==1){colCan=coleta().t;await fechaCan();falha('A confirmação do Yoda não apareceu como esperado. Nada foi otimizado.',false);say('A otimização não começou.',1);return;}
+    comecou=true;sim[0].click();
+    /* o aviso "Otimizando canal..." fica no topo; se sumir e os canais nao aparecerem, deu erro */
+    var visto=false,sumiu=0,erro='',ant='',desde=0,t0=Date.now();
+    var ok=await until(function(){
+      if(!vivo||chave()!==k)return true;
+      var e=janelaCan();
+      if(e){var t=tx(e);if(t!==ant){ant=t;desde=Date.now();}var z=leCan(e);if(z.a||z.b)return !q('.ant-spin-spinning,.anticon-loading',e)&&Date.now()-desde>=1000;}
+      var n=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x)&&!/Otimizando canal/i.test(tx(x))&&avisoRuim(x);})[0];if(n)erro=tx(n);
+      if(otimizando()){visto=true;sumiu=0;say('Otimizando o canal do Wi-Fi... '+Math.round((Date.now()-t0)/1000)+' s');return false;}
+      if(!sumiu)sumiu=Date.now();
+      /* folga para a janela de resultado abrir depois que o aviso some */
+      return Date.now()-sumiu>=(visto?6000:30000);},300000);
+    v2();
+    var fz=janelaCan()&&leCan(janelaCan());
+    if(!fz||!(fz.a||fz.b)){
+      colCan=coleta().t;
+      falha(erro?'O Yoda retornou: '+erro:ok?(visto?'O aviso "Otimizando canal" sumiu sem mostrar os novos canais.':'O Yoda não mostrou o andamento nem o resultado.'):'A otimização passou de 5 minutos sem resultado.',true);
+      say('Otimização com erro. Faça a troca manual.',1);textos(['normal']);return;
+    }
+    var z=leCan(janelaCan());await fechaCan();
+    item({st:'ok',t:'Canal otimizado',d:[z.a&&'2.4 GHz: canal '+z.a.c+' (pontuação '+z.a.p+')',z.b&&'5.8 GHz: canal '+z.b.c+' (pontuação '+z.b.p+')'].filter(Boolean).join(' | ')+'. Peça para o cliente testar.'});
+    say('Procedimento concluído.');textos(['normal']);
+  }catch(e){if(e){var mud=chave()!==k;falha(e.message+(comecou?' A otimização já tinha começado e pode terminar no Yoda.':''),!mud);say('A otimização não foi concluída.',1);}}
+  finally{try{await volta();}catch(e){}rodando=false;bI.disabled=bH.disabled=false;}
 }
 async function procede(k){
   if(rodando)return;
@@ -1147,7 +1212,7 @@ async function procede(k){
 }
 async function coletar(){
   var c;
-  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
+  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(colCan)c.t+='\n## OTIMIZAR CANAL COM ERRO\n'+colCan;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
   try{await navigator.clipboard.writeText(c.t);say('Tela copiada ('+c.t.length+' caracteres)'+(c.jan?'.':', mas não achei nenhuma janela aberta.')+' Confira se não sobrou dado de cliente antes de enviar.');}
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
