@@ -9,8 +9,7 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
    - Verde: segue para o hakuna.
 2. **Hakuna (Resultados dos Testes)**
    - OLT em manutenção: avisa.
-   - Sem sinal com falha de energia: avisa.
-   - Sem sinal sem falha de energia, ou sinal ausente: opção de abrir a consulta do splitter.
+   - Sem sinal, ou sinal não mostrado: consulta o splitter e compara o cliente (número de série da ONU) com os outros da caixa. "Falha de ligação" em Estado da ONU = falha de energia; sem ela, possível LOS. Se ninguém tiver sinal, repete a consulta até 3 vezes (`TENTA`).
    - Com sinal: segue para a gerência.
 3. **Gerência** (Informações Roteador > Verificar gerência > Testes de roteadores)
    - Status do Roteador com falha: mostra o MAC e as opções.
@@ -21,13 +20,12 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
 ## Iniciar procedimento
 Só roda depois do clique no painel.
 - Falha de gerência com o MAC certo na LAN 1: reinicia a ONU, espera 2 minutos (`ESPERA`) ativa a ONU e ativa o roteador. Para se o Yoda retornar erro, se a confirmação for diferente da esperada ou se o chamado mudar.
-- Splitter: abre a consulta.
 
 ## Textos de registro
 O usuário escolhe a planilha em .xlsx (ou cola as abas) uma vez; os textos ficam salvos só no navegador dele. Depois da análise, o painel sugere os textos da situação. O clique insere na mensagem do chamado e não envia. Não coloque os textos neste repositório.
 
 ## Ainda manual
-Ler dispositivos conectados e splitter, otimizar/trocar canal.
+Ler dispositivos conectados, otimizar/trocar canal.
 
 ## Coletar tela
 Copia a estrutura das janelas abertas com os dados pessoais mascarados, para programar os próximos passos.
