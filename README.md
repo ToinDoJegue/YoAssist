@@ -29,7 +29,12 @@ Só roda depois do clique no painel.
 - Falha de gerência com o MAC certo na LAN 1: reinicia a ONU, espera 2 minutos (`ESPERA`) ativa a ONU e ativa o roteador. Para se o Yoda retornar erro, se a confirmação for diferente da esperada ou se o chamado mudar.
 
 ## Textos de registro
-O usuário escolhe a planilha em .xlsx (ou cola as abas) uma vez; os textos ficam salvos só no navegador dele. Depois da análise, o painel sugere os textos da situação, com pesquisa e botões de categoria. O clique insere na mensagem do chamado e não envia. Não coloque os textos neste repositório.
+Botão **Textos** > **Adicionar textos**: aceita .xlsx, .docx, .pdf, .txt, .md, .csv e imagens (também PDF escaneado, por OCR). O painel separa em categoria, título e mensagem, por regras e palavras-chave, e mostra uma tela de conferência; nada é salvo antes do clique.
+
+- Os arquivos são lidos no navegador e não são enviados. Só os leitores são baixados do jsDelivr (pdf.js e Tesseract), em versão fixa e com hash conferido.
+- Texto com CPF, telefone ou e-mail não é salvo.
+- Os textos ficam só no navegador de cada pessoa. Não coloque os textos neste repositório.
+- Depois da análise, o painel sugere os textos da situação, com pesquisa e botões de categoria. O clique insere na mensagem do chamado e não envia.
 
 ## Ainda manual
 Ler dispositivos conectados, otimizar/trocar canal.

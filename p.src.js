@@ -207,17 +207,17 @@ var TIPOS={
 /* ---- painel ---- */
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
-st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.bu{position:relative;margin-bottom:9px}.bu svg{position:absolute;left:9px;top:8px;width:16px;height:16px;fill:none;stroke:#46505f;stroke-width:1.6;stroke-linecap:round}.bu input{width:100%;font-size:13px;padding:7px 8px 7px 31px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}button.c{padding:4px 9px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}button.c[aria-pressed=true]{background:#001550;border-color:#001550;color:#fff}.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}summary{cursor:pointer;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
+st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.bu{position:relative;margin-bottom:9px}.bu svg{position:absolute;left:9px;top:8px;width:16px;height:16px;fill:none;stroke:#46505f;stroke-width:1.6;stroke-linecap:round}.bu input{width:100%;font-size:13px;padding:7px 8px 7px 31px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}button.c{padding:4px 9px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}button.c[aria-pressed=true]{background:#001550;border-color:#001550;color:#fff}.ci{border-top:1px solid #dde3ec;padding:9px 0}.ci .ct{display:flex;gap:7px;align-items:center}.q .ci input[type=checkbox]{width:auto;margin:0;flex:none}.q .ci input{margin-top:0}.ro{font-size:12px;color:#46505f;margin-top:6px}.q .ci textarea{margin-top:0}.av{color:#8a4b00;margin-top:4px}.q .ci input:not([type=checkbox]){width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}summary{cursor:pointer;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
 var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
 function say(m,e){s.textContent=m;s.className='s'+(e?' e':'');}
 var bI=btn('Iniciar análise',function(){analisa();},'m'),bX=btn('Cancelar envio',function(){cancel=true;}),bR=btn('Refazer e enviar',function(){envia(ultimo,true);}),
-  bP=btn('Enviar só a pílula',function(){soPilula=true;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar),bV=btn('Parar re-verificação',function(){paraRev=true;});
+  bP=btn('Enviar só a pílula',function(){soPilula=true;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar),bT=btn('Textos',function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}textos([]);tb.scrollIntoView({block:'start'});}),bV=btn('Parar re-verificação',function(){paraRev=true;});
 var paraRev=false;bV.hidden=true;
 bX.hidden=bR.hidden=bP.hidden=inf.hidden=true;
 h.append(el('span','','YoAssist'),btn('Fechar',fechar));
-r.append(bI,bV,bR,bP,bX,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);
+r.append(bI,bV,bR,bP,bX,bT,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);
 /* digitar no painel nao aciona atalhos do Yoda */
 ['keydown','keypress','keyup'].forEach(function(e){p.addEventListener(e,function(x){x.stopPropagation();});});
 D.body.appendChild(host);
@@ -417,30 +417,33 @@ function colunas(L,aba,cs){
   return L.map(function(l){return p.map(function(i){return (l[i]||'').trim();});});
 }
 /* leitor minimo de .xlsx: devolve as linhas das abas pedidas */
-async function xlsx(arq,abas){
-  if(arq.size>15e6)throw new Error('Arquivo grande demais.');
+async function zip(arq,msg){
   var u=new Uint8Array(await arq.arrayBuffer()),v=new DataView(u.buffer),n=u.length,e=-1,dir={},td=new TextDecoder();
   for(var i=n-22;i>=0&&i>n-65600;i--)if(v.getUint32(i,true)===0x06054b50){e=i;break;}
-  if(e<0)throw new Error('Este arquivo não é um .xlsx. No Planilhas, use Arquivo > Fazer download > Microsoft Excel.');
+  if(e<0)throw new Error(msg);
   for(var p=v.getUint32(e+16,true),k=v.getUint16(e+10,true);k>0;k--){
     var a=v.getUint16(p+28,true);
     dir[td.decode(u.subarray(p+46,p+46+a))]={m:v.getUint16(p+10,true),t:v.getUint32(p+20,true),o:v.getUint32(p+42,true)};
     p+=46+a+v.getUint16(p+30,true)+v.getUint16(p+32,true);
   }
-  async function xml(nome){
+  return async function(nome){
     var d=dir[nome];if(!d)return null;
     var o=d.o+30+v.getUint16(d.o+26,true)+v.getUint16(d.o+28,true),b=u.subarray(o,o+d.t);
     if(d.m===8)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     return new DOMParser().parseFromString(td.decode(b),'application/xml');
-  }
+  };
+}
+async function xlsx(arq,abas){
+  var xml=await zip(arq,'Este arquivo não é um .xlsx. No Planilhas, use Arquivo > Fazer download > Microsoft Excel.');
   function els(x,t){return Array.prototype.slice.call(x.getElementsByTagNameNS('*',t));}
   function txt(x){return els(x,'t').filter(function(y){return y.parentNode.localName!=='rPh';}).map(function(y){return y.textContent;}).join('');}
   var wb=await xml('xl/workbook.xml'),rl=await xml('xl/_rels/workbook.xml.rels'),ss=await xml('xl/sharedStrings.xml');
   if(!wb||!rl)throw new Error('Não consegui abrir a planilha.');
   var str=ss?els(ss,'si').map(txt):[],res=[];
+  if(!abas)abas=els(wb,'sheet').map(function(x){return x.getAttribute('name');});
   for(var j=0;j<abas.length;j++){
     var f=els(wb,'sheet').filter(function(x){return nor(x.getAttribute('name'))===nor(abas[j]);})[0];
-    if(!f)throw new Error('Não achei a aba '+abas[j]+' no arquivo.');
+    if(!f){var er=new Error('Não achei a aba '+abas[j]+' no arquivo.');er.aba=true;throw er;}
     var id=f.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
     var al=els(rl,'Relationship').filter(function(x){return x.getAttribute('Id')===id;})[0].getAttribute('Target');
     var x=await xml(al[0]==='/'?al.slice(1):'xl/'+al);
@@ -460,24 +463,293 @@ function importa(a,b){
   var cats=colunas(a,'Protocolos_Categorias',[/^id$/,/^(nome|titulo|categoria)$/]).filter(function(x){return x[0]&&x[1];}).map(function(x){return {id:x[0],nome:x[1]};});
   var cards=colunas(b,'Protocolos_Cards',[/^id categoria$/,/^titulo$/,/^conteudo$/]).filter(function(x){return x[1]&&x[2];}).map(function(x){return {cat:x[0],titulo:x[1],texto:x[2]};});
   if(!cats.length||!cards.length)throw new Error('As abas coladas estão sem linhas.');
+  var v=lido();if(v){var dc=v.cards.filter(function(b){return b.d;});dc.forEach(function(b){
+    var c=v.cats.filter(function(y){return y.id===b.cat;})[0],n=c&&cats.filter(function(y){return nor(y.nome)===nor(c.nome);})[0];
+    if(c&&!n){n=cats.filter(function(y){return y.id===c.id;})[0]?{id:'d'+c.id,nome:c.nome}:c;cats.push(n);}
+    cards.push({cat:n?n.id:b.cat,titulo:b.titulo,texto:b.texto,d:1});});}
   var x={cats:cats,cards:cards};
   try{localStorage.setItem(LT,JSON.stringify(x));}catch(e){throw new Error('O navegador não deixou salvar os textos.');}
   return x;
 }
+/* ---- documentos, PDF e prints: tudo lido no navegador ---- */
+/* bibliotecas em versao fixa; so rodam se o conteudo bater com o hash */
+var LIB={pdf:["pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs",["44ec6f011027ee77791386b66c14876a5fc29e20bf0433c07c6726fff7212b72"]],pdfw:["pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs",["bd88805178a26c729db8c0107a5b630cb900ec070f4d8c7529a3e45530afd41d"]],ocr:["tesseract.js@5.1.1/dist/tesseract.min.js",["a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8"]],ocrw:["tesseract.js@5.1.1/dist/worker.min.js",["aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc"]],ocrc:["tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js",["ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf"]],por:["@tesseract.js-data/por@1.0.0/4.0.0_best_int/por.traineddata.gz",["dacebc1386ddaaf8389f81094236cca0d690897cde693d48cbdaa881c86e2b4c", "42fab1f017aedab69b92bdecc01bbb11166cd3b177575612ee860f8e2825ece0"]]},libs={};
+function baixa(n){
+  if(!libs[n]){
+    libs[n]=(async function(){
+      var r0;try{r0=await fetch('https://cdn.jsdelivr.net/npm/'+LIB[n][0],{credentials:'omit'});}catch(e){r0=null;}
+      if(!r0||!r0.ok)throw new Error('Não consegui baixar o leitor deste tipo de arquivo.');
+      var b=await r0.arrayBuffer(),g=await crypto.subtle.digest('SHA-256',b);
+      var x=Array.from(new Uint8Array(g),function(y){return y.toString(16).padStart(2,'0');}).join('');
+      if(LIB[n][1].indexOf(x)<0)throw new Error('O leitor baixado não confere com a versão testada. Nada foi lido.');
+      return b;
+    })();
+    libs[n].catch(function(){delete libs[n];});
+  }
+  return libs[n];
+}
+async function url(n){return URL.createObjectURL(new Blob([await baixa(n)],{type:'text/javascript'}));}
+var ocr=null;
+function limite(p,ms){return Promise.race([p,new Promise(function(k,no){setTimeout(function(){no(new Error('O leitor de imagens demorou demais.'));},ms);})]);}
+async function lePrint(img){
+  if(!ocr){
+    say('Preparando o leitor de imagens (só na primeira vez)...');
+    var u=await Promise.all([url('ocr'),url('ocrw'),url('ocrc'),baixa('por')]);
+    if(!window.Tesseract)await new Promise(function(k,no){var e=el('script');e.src=u[0];e.onload=k;e.onerror=function(){no(new Error('O navegador bloqueou o leitor de imagens.'));};D.head.append(e);e.remove();});
+    /* o idioma vai por blob: a biblioteca monta langPath + '/por.traineddata.gz', que cai depois do # */
+    var lg=URL.createObjectURL(new Blob([u[3]])),falha,erro=new Promise(function(k,no){falha=no;});erro.catch(function(){});
+    ocr=await limite(Promise.race([erro,Tesseract.createWorker('por',1,{workerPath:u[1],corePath:u[2]+'#core.js',langPath:lg+'#',workerBlobURL:false,cacheMethod:'none',errorHandler:function(){falha(new Error('O leitor de imagens não iniciou neste navegador.'));}})]),60000);
+  }
+  return (await limite(ocr.recognize(img),120000)).data.text;
+}
+/* amplia print pequeno e clareia print de tema escuro */
+async function preparaImg(f){
+  var b;try{b=await createImageBitmap(f);}catch(e){throw new Error('Não consegui abrir a imagem '+f.name+'.');}
+  var k=Math.min(b.width<1600?2:1,Math.sqrt(16e6/(b.width*b.height))),c=el('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+  var x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);
+  var d=x.getImageData(0,0,c.width,c.height),p=d.data,s=0,n=0,i,g;
+  for(i=0;i<p.length;i+=404){s+=p[i]*.3+p[i+1]*.59+p[i+2]*.11;n++;}
+  var inv=s/n<110;for(i=0;i<p.length;i+=4){g=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=p[i+1]=p[i+2]=inv?255-g:g;}
+  x.putImageData(d,0,0);return c;
+}
+/* cada leitor devolve linhas {t:texto, n:nivel de titulo ou 0}; t vazio separa paragrafos */
+function linhasTxt(t){return t.replace(/\r\n?/g,'\n').split('\n').map(function(x){var m=/^\s*(#{1,6})\s+(.*)/.exec(x);return m?{t:m[2].trim(),n:m[1].length}:{t:x.replace(/\s+/g,' ').trim(),n:0};});}
+/* OCR e PDF quebram a linha no fim da pagina: junta o que e continuacao */
+function costura(L){
+  var max=L.reduce(function(m,x){return Math.max(m,x.t.length);},0),o=[];
+  L.forEach(function(x){
+    var a=o[o.length-1];
+    if(a&&a.t&&x.t&&!a.n&&!x.n&&a.u>max*.72&&!/[.:;!?]$/.test(a.t)&&!/^([-•*]|\d+[.)])\s/.test(x.t)){a.t=/[a-zà-ÿ]-$/.test(a.t)?a.t.slice(0,-1)+x.t:a.t+' '+x.t;a.u=x.t.length;}
+    else o.push({t:x.t,n:x.n,u:x.t.length});
+  });
+  return o;
+}
+async function leDocx(f){
+  var xml=await zip(f,'O arquivo '+f.name+' não é um .docx válido.'),d=await xml('word/document.xml');
+  if(!d)throw new Error('O arquivo '+f.name+' não é um .docx válido.');
+  function f1(x,t){return x.getElementsByTagNameNS('*',t);}
+  var o=[];
+  Array.prototype.forEach.call(f1(d,'p'),function(p){
+    var t='',cheio=true,tem1=false;
+    Array.prototype.forEach.call(f1(p,'r'),function(r){
+      var y='';Array.prototype.forEach.call(r.childNodes,function(z){if(z.localName==='t')y+=z.textContent;else if(z.localName==='tab')y+=' ';else if(z.localName==='br'||z.localName==='cr')y+='\n';});
+      if(y.trim()){tem1=true;var b=f1(r,'b')[0];if(!b||/^(0|false)$/.test(b.getAttributeNS(b.namespaceURI,'val')||''))cheio=false;}
+      t+=y;
+    });
+    var e=f1(p,'pStyle')[0],v=e?e.getAttributeNS(e.namespaceURI,'val')||'':'',m=/^(?:heading|t[ií]tulo|ttulo)\s*(\d)/i.exec(v),n=m?+m[1]:/^(title|t[ií]tulo|ttulo)$/i.test(v)?1:tem1&&cheio&&t.trim().length<=70&&t.indexOf('\n')<0?9:0;
+    t.split('\n').forEach(function(x){o.push({t:x.replace(/\s+/g,' ').trim(),n:n});});
+    /* no Word cada paragrafo e uma unidade; linha vazia e que separa mensagens */
+  });
+  return o;
+}
+async function lePdf(f){
+  say('Lendo '+f.name+'...');
+  var u=await Promise.all([url('pdf'),url('pdfw')]),lib=await import(u[0]);lib.GlobalWorkerOptions.workerSrc=u[1];
+  var doc;try{doc=await lib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,disableFontFace:true}).promise;}
+  catch(e){throw new Error(e&&e.name==='PasswordException'?'O PDF '+f.name+' tem senha.':'Não consegui abrir o PDF '+f.name+'.');}
+  var L=[],foto1=false,cortou=doc.numPages>60;
+  try{
+    for(var i=1;i<=Math.min(doc.numPages,60);i++){
+      if(!vivo)throw null;
+      var pg=await doc.getPage(i),tc=await pg.getTextContent(),a=[],l=null;
+      tc.items.forEach(function(x){
+        if(!x.str)return;var y=x.transform[5],h=x.height||Math.abs(x.transform[3]);
+        if(!x.str.trim()){if(l)l.t+=' ';return;}
+        if(l&&Math.abs(l.y-y)<h*.5){var fim=x.transform[4]-l.f;l.t+=(fim>h*.2&&!/\s$/.test(l.t)?' ':'')+x.str;l.f=x.transform[4]+x.width;l.h=Math.max(l.h,h);}
+        else{l={t:x.str,y:y,h:h,f:x.transform[4]+x.width};a.push(l);}
+      });
+      if(a.reduce(function(m,x){return m+x.t.trim().length;},0)<15){
+        say('Lendo a imagem da página '+i+' de '+f.name+'...');
+        var vp=pg.getViewport({scale:2}),c=el('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        L=L.concat([{t:'',n:0}],costura(linhasTxt(await lePrint(c))).map(function(x){return {t:x.t,n:0};}));foto1=true;continue;
+      }
+      a.forEach(function(x,j){var p=a[j-1];if(j&&(p.y-x.y>Math.max(x.h,p.h)*1.75||p.y<x.y))L.push({t:'',n:0});L.push({t:x.t.replace(/\s+/g,' ').trim(),h:x.h,n:0});});
+      if(!a.length||/[.!?:]$/.test(a[a.length-1].t.trim()))L.push({t:'',n:0});
+    }
+  }finally{doc.destroy();}
+  /* corpo = tamanho de letra com mais texto; maiores viram titulo */
+  var q1={};L.forEach(function(x){if(x.h){var k=Math.round(x.h*2)/2;q1[k]=(q1[k]||0)+x.t.length;}});
+  var corpo=+Object.keys(q1).sort(function(m,n){return q1[n]-q1[m];})[0]||0,gr=Object.keys(q1).map(Number).filter(function(k){return k>corpo*1.12;}).sort(function(m,n){return n-m;});
+  L.forEach(function(x){if(x.h&&x.t.length<=90){var k=gr.indexOf(Math.round(x.h*2)/2);if(k>=0)x.n=k+1;}});
+  L=costura(L);L.foto=foto1;L.corte=cortou;return L;
+}
+/* tipos de atendimento: nome da categoria e palavras que a identificam */
+var TIPO=[['energia','Falha de energia',['falha de energia','falta de energia','sem energia','falha de ligacao','queda de energia','onu desligada','equipamento desligado']],
+ ['olt','OLT em manutenção',['olt em manutencao','olt','manutencao na olt']],['fibra','Fibra rompida',['fibra rompida','fibra partida','rompimento individual','cabo rompido','drop rompido']],
+ ['rota','Rota inoperante',['rota inoperante','rota','rompimento na fibra','rompimento de cabo','varios clientes','massiva']],['torre','Torre inoperante',['torre inoperante','torre']],
+ ['los','LOS',['los','led vermelha','led vermelho','luz vermelha','sem sinal']],['irregular','Sinal irregular',['sinal irregular','sinal alto','sinal atenuado','fora do padrao','atenuacao']],
+ ['gerencia','Sem gerência',['sem gerencia','gerencia','roteador nao comunica','led laranja']],['lentidao','Lentidão',['lentidao','lenta','lento','quedas','oscilacao','oscilando','travando','velocidade']],
+ ['normal','Sem acesso (sinal normal)',['sem acesso','sem conexao','sinal normal','sem internet']],['senha','Alteração de senha',['senha','nome da rede','ssid']],
+ ['servico','Serviços',['comodo','configuracao estruturada','mudanca de endereco','ponto adicional','alteracao de parede','taxa','cabeamento']],
+ ['fim','Apresentação/Finalização',['me chamo','avalie','avaliacao','finalizado','sem dialogo','inatividade','posso ajudar']]];
+function conta(t,w){return (' '+t+' ').split(' '+w+' ').length-1;}
+function classifica(ti,tx0){
+  var a=nor(ti),b=nor(tx0),m=null;
+  TIPO.forEach(function(y,i){var n=0;y[2].forEach(function(w){var p=w.indexOf(' ')>0?2:1;n+=(conta(a,w)?4*p:0)+Math.min(conta(b,w),2)*p;/* LOS e gerencia dizem a causa; sem acesso e so o sintoma */if(conta(b,w)&&/^(los|sem gerencia)$/.test(w))n+=2;});if(n&&(!m||n>m[0]))m=[n,y];});
+  return m&&m[1];
+}
+/* nome da categoria ja usada na planilha para esse tipo, se houver */
+function catDe(y,x){
+  if(!y)return 'Outros';
+  var c=x.cats.filter(function(z){var k=classifica(z.nome,'');return k===y;})[0];if(c)return c.nome;
+  var n={};x.cards.forEach(function(b){if(classifica(b.titulo,'')===y)n[b.cat]=(n[b.cat]||0)+1;});
+  var id=Object.keys(n).sort(function(p,q1){return n[q1]-n[p];})[0];c=x.cats.filter(function(z){return z.id===id;})[0];
+  return c?c.nome:y[1];
+}
+/* linhas -> [{cat,titulo,texto}] */
+function divide(L){
+  var its=[],cat='',cur=null,ant='',i;
+  var ns={};L.forEach(function(x){if(x.t&&x.n)ns[x.n]=(ns[x.n]||0)+1;});
+  var nv=Object.keys(ns).map(Number).sort(function(a,b){return a-b;}),ignora=0;
+  /* um unico titulo grande acima de varios menores e o nome do documento */
+  if(nv.length>1&&ns[nv[0]]===1&&nv[0]!==9){var pr=L.findIndex(function(x){return x.t;});if(L[pr].n===nv[0]){ignora=nv[0];nv.shift();}}
+  var topo=nv.length>1?nv[0]:0;
+  function limpa(t){return t.replace(/^\s*(\d+(\.\d+)*[.)\-–]|[-•*▪])\s+/,'').replace(/^\*+|\*+$/g,'').replace(/\s*[:\-–]\s*$/,'').trim();}
+  function abre(t){if(cur&&!cur.texto&&cur.titulo)cat=cur.titulo;cur={cat:cat,titulo:limpa(t),texto:''};its.push(cur);}
+  function prox(j){for(j++;j<L.length;j++)if(L[j].t)return L[j];return null;}
+  function titulo(t,j){
+    var p=prox(j),w=t.split(' ').length,novo=!ant||j===0;
+    if(!p||t.length>70||w>10||/[.,;!?]$/.test(t)||/^[-•*]\s/.test(t))return false;
+    var le=t.replace(/[^A-Za-zÀ-ÿ]/g,''),caixa=le.length>=3&&le===le.toUpperCase();
+    if(caixa&&(novo||/[.!?]$/.test(ant)))return true;
+    if(!novo)return false;
+    if(/^\d+(\.\d+)*[.)\-–]\s+\S/.test(t))return w<=8;
+    if(/:$/.test(t))return !/^([-•*]|\d+[.)])\s/.test(p.t);
+    return w<=6&&/^[A-ZÀ-Ý0-9]/.test(t)&&p.t.length>40&&!/^(ol[aá]|oi|bom dia|boa (tarde|noite)|informa|informou|cliente|prezad|att)\b/i.test(t);
+  }
+  for(i=0;i<L.length;i++){
+    var x=L[i],t=x.t,m;
+    if(!t){if(cur){if(!cur.titulo)cur=null;else if(cur.texto&&!/\n\n$/.test(cur.texto))cur.texto+='\n\n';}ant='';continue;}
+    if(x.n&&x.n===ignora){ant='';continue;}
+    if((m=/^(?:categoria|assunto|situa[cç][aã]o)\s*[:\-–]\s*(.{2,60})$/i.exec(t))){cat=limpa(m[1]);cur=null;}
+    else if((m=/^(?:t[ií]tulo|card|bot[aã]o)\s*[:\-–]\s*(.{2,80})$/i.exec(t))){cur={cat:cat,titulo:limpa(m[1]),texto:''};its.push(cur);}
+    else if((m=/^(?:mensagem|texto|conte[uú]do|coment[aá]rio|registro)\s*:\s*(.*)$/i.exec(t))){if(!cur){cur={cat:cat,titulo:'',texto:''};its.push(cur);}cur.texto+=m[1]?m[1]+'\n':'';}
+    else if(x.n){if(x.n===topo){cat=limpa(t);cur=null;}else abre(t);}
+    else if(titulo(t,i))abre(t);
+    else{
+      /* texto corrido sem titulo: cada paragrafo e um card */
+      if(!cur){cur={cat:cat,titulo:'',texto:''};its.push(cur);}
+      cur.texto+=t+'\n';
+    }
+    ant=t;
+  }
+  return its.map(function(y){return {cat:y.cat,titulo:y.titulo,texto:y.texto.replace(/\n{3,}/g,'\n\n').trim()};}).filter(function(y){return y.texto.length>=8;});
+}
+/* tabela com cabecalho titulo + mensagem (csv, tsv ou planilha qualquer) */
+function deTabela(L){
+  for(var i=0;i<Math.min(L.length,5);i++){
+    var h=L[i].map(nor),t=h.findIndex(function(x){return /^(titulo|card|nome|assunto)$/.test(x);}),m=h.findIndex(function(x){return /^(conteudo|texto|mensagem|comentario|descricao|registro)$/.test(x);}),c=h.findIndex(function(x){return /^(categoria|situacao|problema|tipo)$/.test(x);});
+    if(m>=0&&(t>=0||c>=0))return L.slice(i+1).map(function(l){return {cat:c<0?'':(l[c]||'').trim(),titulo:t<0?'':(l[t]||'').trim(),texto:(l[m]||'').trim()};}).filter(function(x){return x.texto;});
+  }
+  return null;
+}
+function csv(t){
+  var p=t.split('\n')[0],s=['\t',';',','].sort(function(a,b){return p.split(b).length-p.split(a).length;})[0],L=[],l=[],c='',q1=false;
+  t=t.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');
+  for(var i=0;i<t.length;i++){var z=t[i];
+    if(q1){if(z==='"'){if(t[i+1]==='"'){c+='"';i++;}else q1=false;}else c+=z;}
+    else if(z==='"'&&!c)q1=true;else if(z===s){l.push(c);c='';}else if(z==='\n'){l.push(c);L.push(l);l=[];c='';}else c+=z;}
+  if(c||l.length){l.push(c);L.push(l);}
+  return L;
+}
+async function leArquivo(f){
+  var e=(f.name.match(/\.([^.]+)$/)||['',''])[1].toLowerCase(),its,nota='';
+  if(f.size>20e6)throw new Error(f.name+' passa de 20 MB.');
+  if(e==='xlsx'){its=[];(await xlsx(f,null)).forEach(function(L){its=its.concat(deTabela(L)||[]);});if(!its.length)throw new Error('Em '+f.name+' não achei colunas de título e mensagem.');}
+  else if(e==='docx')its=divide(await leDocx(f));
+  else if(e==='pdf'){var L=await lePdf(f);its=divide(L);nota=L.foto?'Lido de imagem. ':'';if(L.corte)its.aviso=f.name+': li só as 60 primeiras páginas.';}
+  else if(/^image\//.test(f.type)){say('Lendo '+f.name+'...');var pr=await preparaImg(f),tt=await lePrint(pr);its=divide(costura(linhasTxt(tt)));nota='Lido de imagem. ';}
+  else if(/^(txt|md|csv|tsv)$/.test(e)||/^text\/plain/.test(f.type)){
+    var b=await f.arrayBuffer(),t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b);}catch(x){t=new TextDecoder('windows-1252').decode(b);}
+    its=/^[ct]sv$/.test(e)&&deTabela(csv(t))||divide(linhasTxt(t));
+  }else throw new Error(e==='doc'?f.name+': salve como .docx ou PDF.':f.name+': tipo de arquivo não aceito.');
+  its.forEach(function(x){x.nota=nota;});
+  return its;
+}
+async function importaArquivos(fs,sits){
+  if(rodando){say('Espere a etapa atual terminar.',1);return;}
+  rodando=true;bI.disabled=bH.disabled=true;var its=[],er=[],pl=null;
+  try{
+    for(var i=0;i<Math.min(fs.length,20);i++){
+      say('Lendo '+fs[i].name+' ('+(i+1)+'/'+fs.length+')...');
+      try{
+        if(/\.xlsx$/i.test(fs[i].name)){
+          try{var L=await xlsx(fs[i],['Protocolos_Categorias','Protocolos_Cards']);pl=importa(L[0],L[1]);continue;}catch(e){if(!e.aba)throw e;}
+        }
+        var a=await leArquivo(fs[i]);if(!a.length)er.push(fs[i].name+': não achei mensagens.');if(a.aviso)er.push(a.aviso);its=its.concat(a);
+      }catch(e){if(!e||!vivo)return;er.push(e.message);}
+      if(!vivo)return;
+    }
+    if(fs.length>20)er.push('Li só os 20 primeiros arquivos.');
+  }finally{rodando=false;bI.disabled=bH.disabled=false;if(ocr){ocr.terminate();ocr=null;}}
+  if(its.length)confere(its,sits);else if(pl)textos(sits);
+  say((pl?pl.cats.length+' categorias e '+pl.cards.length+' textos salvos. ':'')+(its.length?its.length+(its.length===1?' texto encontrado':' textos encontrados')+'. Confira antes de salvar. ':'')+er.join(' '),!!er.length);
+}
+var PES=/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b|\(?\b\d{2}\)?\s?9?\d{4}-\d{4}\b|\S+@\S+\.\S+/;
+/* tela de conferencia: nada e salvo antes do clique */
+function confere(its,sits){
+  var x=lido()||{cats:[],cards:[]},c=el('div','q'),cx=el('div'),dl=el('datalist');dl.id='yd-cats';tb.replaceChildren(c);
+  its.forEach(function(a){
+    var y=classifica(a.titulo,a.texto);
+    if(a.cat){var k=x.cats.filter(function(z){return nor(z.nome)===nor(a.cat);})[0];if(k)a.cat=k.nome;}else a.cat=catDe(y,x);
+    if(!a.titulo){var w=a.texto.replace(/\s+/g,' ').split(' ');a.titulo=w.slice(0,6).join(' ').replace(/[.,;:!?]+$/,'')+(w.length>6?'...':'');a.auto=true;}
+    a.rep=x.cards.some(function(b){return nor(b.texto)===nor(a.texto);})||its.some(function(b){return b!==a&&b.visto&&nor(b.texto)===nor(a.texto);});a.visto=true;
+    a.pes=PES.test(a.titulo+' '+a.texto);a.on=!a.rep&&!a.pes;
+  });
+  var bs=btn('',function(){salva();},'m');
+  function conta1(){var n=its.filter(function(a){return a.on;}).length;bs.textContent='Salvar '+n+(n===1?' texto':' textos');bs.disabled=!n;}
+  function cats(){var n=[];x.cats.map(function(a){return a.nome;}).concat(its.map(function(a){return a.cat;})).forEach(function(a){if(a&&!n.some(function(b){return nor(b)===nor(a);}))n.push(a);});dl.replaceChildren.apply(dl,n.map(function(a){return new Option(a,a);}));}
+  function pinta(){
+    cx.replaceChildren();cats();
+    its.forEach(function(a,i){
+      var d=el('div','ci'),t=el('div','ct'),k=el('input'),ti=el('input'),ca=el('input'),te=el('textarea'),z=el('div','r');
+      k.type='checkbox';k.checked=a.on;k.setAttribute('aria-label','Salvar '+a.titulo);k.onchange=function(){a.on=k.checked;conta1();};
+      ti.value=a.titulo;ti.setAttribute('aria-label','Título');ti.oninput=function(){a.titulo=ti.value;};
+      ca.value=a.cat;ca.setAttribute('aria-label','Categoria');ca.setAttribute('list','yd-cats');ca.oninput=function(){a.cat=ca.value;};ca.onchange=cats;
+      te.value=a.texto;te.rows=4;te.setAttribute('aria-label','Mensagem');te.oninput=function(){a.texto=te.value;};
+      t.append(k,ti);d.append(t,el('div','ro','Categoria'),ca,el('div','ro','Mensagem'),te);
+      var av=[a.rep?'Já existe.':'',a.pes?'Parece ter dado de cliente: remova antes de salvar.':'',(a.nota||'').trim()?'Lido de imagem: confira as palavras.':''].filter(Boolean).join(' ');
+      if(av)d.append(el('div','av',av));
+      if(i)z.append(btn('Juntar com o de cima',function(){var p=its[i-1];p.texto+='\n\n'+(a.auto?'':a.titulo+'\n')+a.texto;p.pes=p.pes||a.pes;p.rep=false;p.on=!p.pes;p.nota=p.nota||a.nota;its.splice(i,1);pinta();},'c'));
+      if(i)d.append(z);cx.append(d);
+    });
+    conta1();
+  }
+  function salva(){
+    var v=lido()||{cats:[],cards:[]},n=0,id=Date.now();
+    var ruim=its.filter(function(a){return a.on&&(!a.titulo.trim()||!a.texto.trim()||!a.cat.trim());})[0];
+    if(ruim){say('Preencha categoria, título e mensagem dos textos marcados.',1);return;}
+    if(its.some(function(a){return a.on&&PES.test(a.titulo+' '+a.texto);})){say('Há dado de cliente (CPF, telefone ou e-mail) em um texto marcado. Remova ou desmarque.',1);return;}
+    its.forEach(function(a){
+      if(!a.on)return;var k=v.cats.filter(function(z){return nor(z.nome)===nor(a.cat);})[0];
+      if(!k){k={id:'doc_'+(id++),nome:a.cat.trim()};v.cats.push(k);}
+      v.cards.push({cat:k.id,titulo:a.titulo.trim(),texto:a.texto.trim(),d:1});n++;
+    });
+    try{localStorage.setItem(LT,JSON.stringify(v));}catch(e){say('O navegador não deixou salvar os textos.',1);return;}
+    textos(sits);say(n+(n===1?' texto salvo.':' textos salvos.'));
+  }
+  var z=el('div','r');z.append(bs,btn('Descartar',function(){lido()?textos(sits):formTextos(sits);say('Nada foi salvo.');}));
+  c.append(el('b','','Confira os textos'),el('div','','Ajuste categoria, título e mensagem. Só os marcados são salvos.'),dl,cx,z);pinta();
+}
+function apagaDocs(sits){
+  var v=lido(),n=v.cards.filter(function(b){return b.d;}).length,c=el('div','q');tb.replaceChildren(c);
+  c.append(el('b','','Apagar textos de documentos?'),el('div','','Remove '+n+(n===1?' texto':' textos')+' deste navegador. Os da planilha ficam. Não dá para desfazer.'));
+  var z=el('div','r');z.append(btn('Apagar',function(){
+    v.cards=v.cards.filter(function(b){return !b.d;});v.cats=v.cats.filter(function(k){return !/^d?doc_/.test(k.id)||v.cards.some(function(b){return b.cat===k.id;});});
+    try{if(v.cards.length)localStorage.setItem(LT,JSON.stringify(v));else localStorage.removeItem(LT);}catch(e){}
+    textos(sits);say('Textos de documentos apagados.');},'m'),btn('Cancelar',function(){formTextos(sits);}));c.append(z);
+}
 function formTextos(sits){
   var c=el('div','q');tb.replaceChildren(c);
   function pronto(x){textos(sits);say(x.cats.length+' categorias e '+x.cards.length+' textos salvos.');}
-  var fi=el('input');fi.type='file';fi.accept='.xlsx';fi.hidden=true;fi.setAttribute('aria-label','Arquivo da planilha');
-  fi.onchange=async function(){
-    var q=fi.files[0];fi.value='';if(!q)return;
-    say('Lendo a planilha...');
-    try{var L=await xlsx(q,['Protocolos_Categorias','Protocolos_Cards']);if(vivo)pronto(importa(L[0],L[1]));}catch(e){say(e.message,1);}
-  };
-  c.append(el('b','','Importar textos de registro'),el('div','','Escolha a planilha baixada em .xlsx, com as abas Protocolos_Categorias e Protocolos_Cards. Fica salvo só neste navegador.'),fi);
+  var fi=el('input');fi.type='file';fi.multiple=true;fi.accept='.xlsx,.docx,.pdf,.txt,.md,.csv,.tsv,image/*';fi.hidden=true;fi.setAttribute('aria-label','Arquivos de textos');
+  fi.onchange=function(){var a=Array.from(fi.files);fi.value='';if(a.length)importaArquivos(a,sits);};
+  c.append(el('b','','Importar textos de registro'),el('div','','Planilha, Word, PDF, texto ou prints. O painel separa em categorias e mensagens, e você confere antes de salvar. Os arquivos são lidos neste navegador e não são enviados.'),fi);
   var z=el('div','r'),o=el('details');
-  z.append(btn('Escolher planilha',function(){fi.click();},'m'));
+  z.append(btn('Escolher arquivos',function(){fi.click();},'m'));
   if(lido())z.append(btn('Cancelar',function(){textos(sits);}));
-  c.append(z,o);o.append(el('summary','','Ou colar as abas'));
+  if((lido()||{cards:[]}).cards.some(function(b){return b.d;}))z.append(btn('Apagar textos de documentos',function(){apagaDocs(sits);}));
+  c.append(z,o);o.append(el('summary','','Ou colar as abas da planilha'));
   function campo(n){var l=el('label','',n),i=el('textarea');i.rows=3;l.append(i);o.append(l);return i;}
   var a=campo('Protocolos_Categorias'),b=campo('Protocolos_Cards'),w=el('div','r');
   w.append(btn('Salvar textos',function(){try{pronto(importa(tabela(a.value),tabela(b.value)));}catch(e){say(e.message,1);}}));o.append(w);
@@ -487,7 +759,10 @@ var PAL={individual:['fibra rompida','rompimento'],fibra:['rota inoperante','rom
   irregular:['sinal irregular','sinal alto','atenuad'],gerencia:['gerencia'],cabo:['cabo'],normal:['sem acesso','lentidao'],semsinal:['sem sinal','los','sem acesso'],roteador:['gerencia','roteador']};
 function tem(t,w){return (' '+t).indexOf(' '+w)>=0;}
 function sugestoes(x,sits){
-  var a=x.cards.filter(function(b){return sits.some(function(s){return TIT[s]&&TIT[s].test(nor(b.titulo));});});
+  var a=x.cards.filter(function(b){
+    /* card de documento tambem vale pelo nome da categoria */
+    var c=b.d&&x.cats.filter(function(y){return y.id===b.cat;})[0];
+    return sits.some(function(s){return TIT[s]&&(TIT[s].test(nor(b.titulo))||c&&TIT[s].test(nor(c.nome)));});});
   var f=sits.filter(function(s){return !x.cards.some(function(b){return TIT[s]&&TIT[s].test(nor(b.titulo));});}),p=[];
   x.cards.forEach(function(b){
     if(a.indexOf(b)>=0)return;
@@ -527,7 +802,7 @@ function textos(sits){
   v.setAttribute('viewBox','0 0 16 16');v.setAttribute('aria-hidden','true');d.setAttribute('d','M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2m3.6 8.6L14 14');v.append(d);
   i.type='search';i.placeholder='Pesquisar categoria ou texto';i.setAttribute('aria-label','Pesquisar categoria ou texto');i.oninput=function(){sel=null;mostraT();};
   bu.append(v,i);var ct=el('b','','Categorias'),z=el('div','r');ct.style.marginTop='10px';
-  z.append(btn('Atualizar textos',function(){formTextos(sits);}));
+  z.append(btn('Adicionar textos',function(){formTextos(sits);}));
   c.append(bu,g,ct,cz,z);mostraT();
 }
 /* coloca o texto na caixa de mensagem; nao envia */
