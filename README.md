@@ -15,6 +15,7 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
    - Hakuna sem a informação de sinal: usa Consultar sinal.
    - Sem sinal sem LOS: só avisa.
    - Com sinal: segue para a gerência.
+   - Nenhuma consulta mostrou sinal (menos na falha de energia): confere a última resposta do roteador. Se a gerência está OK e respondeu há até 15 min (`RECENTE`), é provável bug visual: fecha as janelas, recarrega o card e consulta de novo a cada 3 s (`PAUSA`), até 10 vezes (`REV`).
 3. **Gerência** (Informações Roteador > Verificar gerência > Testes de roteadores)
    - Status do Roteador com falha: mostra o MAC e as opções.
    - Só Configuração, Versão de firmware ou IP com falha: mostra o item.
