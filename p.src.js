@@ -3,7 +3,7 @@
    1. Pilula vermelha, rompimento individual -> print (pilula + protocolo), anexa e envia.
       Pilula vermelha, rompimento na fibra -> so avisa. Outra vermelha -> so avisa.
    2. Pilula verde -> le o hakuna (Resultados dos Testes): OLT, energia e sinal.
-      Sem sinal -> Consultar spliter: compara o cliente (numero de serie da ONU) com os outros da caixa.
+      Sem sinal + LOS (e so nesse caso) -> Consultar spliter: compara o cliente (numero de serie da ONU) com os outros da caixa.
       Com sinal -> Informacoes Roteador > Verificar gerencia. A gerencia do hakuna nao e confiavel e nao decide nada.
    3. Mostra o problema, as opcoes e o botao "Iniciar procedimento".
    Reiniciar e Ativar ONU so rodam depois desse clique. */
@@ -81,15 +81,20 @@ function diagnostico(ts){
   var on=ts.filter(function(t){return /^Estado da ONU/i.test(t.nome);})[0];
   var a=sg?valor(sg,'rx local'):null,b=sg?valor(sg,'rx remoto'):null,txt=sg?sg.obt.join(' '):'';
   var sem=sg&&(/sem sinal/i.test(txt)||(a===0&&b===0)),lido=sg&&!sem&&(a||b);
-  /* sem sinal: a conclusao sai junto com o splitter */
+  var est=on&&on.obt.length?on.obt.join(' ').replace(/^Resultado:\s*/i,''):'',de=est?'Estado da ONU: '+est+'.':'';
+  var los=ts.some(function(t){return t.st!=='ok'&&/\bLOS\b/i.test(t.tudo);});
   if(!lido){
-    passo='splitter';
+    if(en.length){passo='energia';add('erro','Falha de energia na ONU',de+' Peça para o cliente conferir a tomada e a fonte da ONU. Não precisa de print.');}
+    /* unico caso que consulta o splitter; a conclusao sai junto com ele */
+    else if(sem&&los)passo='splitter';
+    else if(sem){passo='conferir';add('erro','ONU sem sinal','O hakuna não mostra LOS nem falha de energia. '+de);}
+    else{passo='conferir';add('atencao','O hakuna não mostrou o sinal da ONU',(los?'Há LOS nos testes. ':'')+de);}
   }else{
     if(en.length)en.forEach(function(t){add('atencao','Falha de energia registrada, mas a ONU tem sinal',det(t));});
     add(ruim(sg)?'atencao':'ok','ONU com sinal'+(ruim(sg)?', mas fora do esperado':''),'RX Local '+a+' | RX Remoto '+b);
     passo='testar';
   }
-  return {passo:passo,itens:its,semSinal:!!sem,energia:en.length>0,estado:on&&on.obt.length?on.obt.join(' ').replace(/^Resultado:\s*/i,''):'',irregular:!!lido&&ruim(sg),olt:its.some(function(x){return x.t==='OLT em manutenção';})};
+  return {passo:passo,itens:its,estado:est,irregular:!!lido&&ruim(sg),olt:its.some(function(x){return x.t==='OLT em manutenção';})};
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
 var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok'.split(' ');
@@ -248,7 +253,7 @@ async function modo(sel){var e=q(sel);if(e)return e;var b=q('#toggle_upload');if
 
 async function envia(tipo,forca){
   if(rodando)return;
-  var T=TIPOS[tipo];
+  var T=TIPOS[tipo],volta=foto(),duvida=false;
   rodando=true;cancel=soPilula=false;ultimo=tipo;bR.hidden=true;bI.disabled=bH.disabled=true;bX.hidden=false;th.replaceChildren();
   var k=chave();
   function segue(){if(!vivo||cancel)throw new Error('Envio cancelado.');if(chave()!==k)throw new Error('O chamado aberto mudou. Nada foi enviado.');}
@@ -276,9 +281,10 @@ async function envia(tipo,forca){
     bX.hidden=true;up.click();enviado(tipo,true);
     say('Envio acionado. Aguardando o Yoda...');
     if(await until(function(){return ev()>antes;},15000))say('Apareceu um novo evento no chamado. Confira o print nele.');
-    else say('Envio acionado, mas nenhum evento novo apareceu. Confira no chamado antes de repetir.',1);
+    else duvida=true,say('Envio acionado, mas nenhum evento novo apareceu. Confira no chamado antes de repetir.',1);
   }catch(e){say(e.message,1);}
-  finally{rodando=false;bX.hidden=bP.hidden=true;bR.hidden=bI.disabled=bH.disabled=false;}
+  /* envio sem confirmacao: nao mexe no anexo, pode ainda estar subindo */
+  finally{try{await volta(duvida);}catch(e){}rodando=false;bX.hidden=bP.hidden=true;bR.hidden=bI.disabled=bH.disabled=false;}
 }
 function mostra(p){
   inf.hidden=false;inf.className='i '+p.cor;inf.replaceChildren(el('b','',p.t));
@@ -298,8 +304,24 @@ async function firme(le,parado,max,k){
   if(chave()!==k)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');
   return ok?v[1]:null;
 }
+/* guarda aba, rolagem e modo da mensagem; volta() deixa a pagina como estava */
+function foto(){
+  function abas(){return qa('.fiber-card ion-tab button');}
+  function sel(){return abas().filter(function(b){return /tab-selected/.test(b.className);})[0];}
+  var k=chave(),n=tx(sel()),anexo=!!q('input#upload'),rol=[D.scrollingElement].concat(qa('.outlet,.fiber-card__body,brisanet-config-report .card *')).filter(function(e){return e&&(e.scrollTop||e===D.scrollingElement);}).map(function(e){return [e,e.scrollTop];});
+  return async function(mantemAnexo){
+    if(chave()!==k)return;
+    await fechaSp();await fechaGer();
+    if(chave()!==k)return;
+    var a=sel(),b=n&&abas().filter(function(x){return tx(x)===n;})[0];
+    if(b&&a!==b){var c=q('.fiber-card__body'),h=c?c.innerHTML:'';b.click();await until(function(){var d=q('.fiber-card__body');return d&&d.innerHTML!==h;},3000);}
+    if(!anexo&&!mantemAnexo&&chave()===k&&q('input#upload')){var u=q('#toggle_upload');if(u)u.click();}
+    rol.forEach(function(x){if(x[0].isConnected)x[0].scrollTop=x[1];});
+  };
+}
 async function analisa(){
   if(rodando)return;
+  var volta=foto();
   rodando=true;bI.disabled=bH.disabled=true;bR.hidden=inf.hidden=true;lst.replaceChildren();tb.replaceChildren();th.replaceChildren();
   var k=chave(),print=false,dg=null;
   try{
@@ -330,7 +352,7 @@ async function analisa(){
       opcoes(passo,mac,k,dg.olt?['olt']:[],dg.irregular);
     }
   }catch(e){if(e)say(e.message,1);}
-  finally{rodando=false;bI.disabled=bH.disabled=false;}
+  finally{try{await volta();}catch(e){}rodando=false;bI.disabled=bH.disabled=false;}
   if(print&&vivo)envia('rota');
 }
 /* ---- textos de registro ---- */
@@ -520,27 +542,19 @@ async function splitter(k){
 }
 /* junta hakuna e splitter em um resultado */
 function conclui(dg,o){
-  var its=[],en=dg.energia,base=dg.semSinal?'ONU sem sinal no hakuna':'O hakuna não mostrou o sinal da ONU';
+  var its=[];
   function add(st,t,d){its.push({st:st,t:t,d:d||''});}
   function fim(p){return {passo:p,itens:its};}
-  var est=dg.estado?'Estado da ONU: '+dg.estado+'.':'',luz='Peça para o cliente conferir a tomada e a fonte da ONU. Não precisa de print.';
-  if(o.erro){
-    if(en)add('erro','Falha de energia na ONU',est+' '+luz);else add('erro',base,est);
-    add('atencao','Splitter não analisado',o.erro);return fim(en?'energia':'conferir');
-  }
+  var est=dg.estado?'Estado da ONU: '+dg.estado+'.':'';
+  if(o.erro){add('erro','ONU sem sinal, com LOS',est);add('atencao','Splitter não analisado',o.erro);return fim('conferir');}
   var N=o.out.length,sem=N-o.oc,res=N?o.oc+' de '+N+(N===1?' outro cliente':' outros clientes')+' da caixa com sinal.':'Este é o único cliente na caixa.';
   if(o.tem){
-    add('ok','ONU com sinal no splitter','Sinal Local '+(o.eu.l===null?'--':o.eu.l)+' | Sinal Remoto '+(o.eu.r===null?'--':o.eu.r)+'. '+base+', que pode estar desatualizado.');
+    add('ok','ONU com sinal no splitter','Sinal Local '+(o.eu.l===null?'--':o.eu.l)+' | Sinal Remoto '+(o.eu.r===null?'--':o.eu.r)+'. O hakuna mostra sem sinal e pode estar desatualizado.');
     return fim('testar');
   }
   if(N&&!o.oc){
-    add('erro','Todos os clientes da caixa sem sinal','Nenhuma das '+(N+1)+' ONUs tem sinal, em '+o.n+' consultas. Possível rota inoperante, ou splitter desatualizado. '+(en?'Neste cliente, o hakuna mostra falha de energia: pode ser falta de energia na região.':est));
+    add('erro','Todos os clientes da caixa sem sinal','Nenhuma das '+(N+1)+' ONUs tem sinal, em '+o.n+' consultas. Possível rota inoperante, ou splitter desatualizado. '+est);
     return fim('todos');
-  }
-  if(en){
-    add('erro','Falha de energia na ONU deste cliente',est+' '+luz);
-    add(sem?'atencao':'ok',!N?'Único cliente na caixa':sem?'Mais '+sem+(sem===1?' cliente sem sinal':' clientes sem sinal')+' na caixa':'Só este cliente está sem sinal',res);
-    return fim('energia');
   }
   add('erro','Possível LOS',est+' Sem falha de energia no hakuna.');
   add(sem?'atencao':'erro',!N?'Único cliente na caixa':sem?'Mais '+sem+(sem===1?' cliente sem sinal':' clientes sem sinal')+' na caixa':'Só este cliente está sem sinal',res+(sem?' Pode ser um problema na caixa.':''));
@@ -664,7 +678,7 @@ async function comando(n,pergunta,k,segue,aba){
 }
 async function procede(k){
   if(rodando)return;
-  var parar=false,pula=false,fase='';
+  var parar=false,pula=false,fase='',volta=foto();
   rodando=true;bI.disabled=bH.disabled=true;bR.hidden=true;lst.replaceChildren();th.replaceChildren();
   var bS=btn('Parar procedimento',function(){parar=true;}),bN=btn('Ativar agora',function(){pula=true;});bN.hidden=true;
   var z=el('div','r');z.append(bN,bS);lst.append(z);
@@ -693,7 +707,7 @@ async function procede(k){
     fase='Ativar roteador';fim('Ativar roteador',x);
     say('Procedimento concluído. Inicie a análise de novo para conferir a gerência.');
   }catch(e){if(e)say(e.message,1);}
-  finally{z.remove();rodando=false;bI.disabled=bH.disabled=false;}
+  finally{z.remove();try{await volta();}catch(e){}rodando=false;bI.disabled=bH.disabled=false;}
 }
 async function coletar(){
   var c;

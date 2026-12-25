@@ -9,13 +9,17 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
    - Verde: segue para o hakuna.
 2. **Hakuna (Resultados dos Testes)**
    - OLT em manutenção: avisa.
-   - Sem sinal, ou sinal não mostrado: consulta o splitter e compara o cliente (número de série da ONU) com os outros da caixa. "Falha de ligação" em Estado da ONU = falha de energia; sem ela, possível LOS. Se ninguém tiver sinal, repete a consulta até 3 vezes (`TENTA`).
+   - "Falha de ligação" em Estado da ONU: falha de energia, sem print e sem splitter.
+   - Sem sinal **e** LOS (único caso que usa o splitter): compara o cliente, pelo número de série da ONU, com os outros da caixa. Se ninguém tiver sinal, repete a consulta até 3 vezes (`TENTA`).
+   - Sem sinal sem LOS, ou sinal não mostrado: só avisa.
    - Com sinal: segue para a gerência.
 3. **Gerência** (Informações Roteador > Verificar gerência > Testes de roteadores)
    - Status do Roteador com falha: mostra o MAC e as opções.
    - Só Configuração, Versão de firmware ou IP com falha: mostra o item.
    - Tudo OK: orienta a otimizar o canal.
    - A "Checagem de gerencia do CPE" do hakuna não é usada: dá falso alerta.
+
+No fim, a página volta ao estado inicial: janelas fechadas, mesma aba e mesma rolagem.
 
 ## Iniciar procedimento
 Só roda depois do clique no painel.
