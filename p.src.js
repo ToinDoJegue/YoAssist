@@ -915,6 +915,13 @@ function comparaP(e,L){
   return L.map(function(t){var b=pal(t),n=a.filter(function(w){return b.indexOf(w)>=0;}).length;return {t:t,p:a.length+b.length?2*n/(a.length+b.length):0,s:n>0&&n===Math.min(a.length,b.length)};}).sort(function(m,n){return n.p-m.p;});
 }
 function problema(e,L){var c=comparaP(e,L);return c[0]&&c[0].s&&c[0].p>=.75&&(!c[1]||c[0].p-c[1].p>=.1)?c[0].t:'';}
+/* "PON Apagada (reparo rapido)" -> opcao "Reparo rapido" do campo de baixo */
+function tipoDe(n){var m=n.match(/\(([^()]*)\)\s*$/);return m?m[1].trim():'';}
+function achaTipo(t,L){
+  var a=raizes(t),i=L.filter(function(x){return nor(x)===nor(t);});if(i.length)return i[0];
+  i=L.filter(function(x){var b=raizes(x);return a.length&&a.every(function(w){return b.indexOf(w)>=0;});});
+  return i.length===1?i[0]:'';
+}
 async function externo(b,nome){
   if(rodando){say('Espere a etapa atual terminar.',1);return;}
   vigia++;rodando=true;trava(true);xb.replaceChildren();
@@ -977,7 +984,39 @@ async function externo(b,nome){
     if(!await escolhe(cP,n,true)){await fechaSel();throw new Error('Não consegui marcar o problema '+n+'. Marque no Yoda.');}
     await fechaSel();vv();
     ultProb=n;if(nome)gravaP(b.e,nome);
-    var bc=await ate(function(){var x=botCan(janAg(),/^continuar$/i);return x.length===1&&!x[0].disabled?x[0]:null;},5000);vv();
+    /* campo de baixo: tipo do servico, o que vem entre parenteses no problema */
+    var tp=tipoDe(n),pend='';
+    function livre(){var x=botCan(janAg(),/^continuar$/i);return x.length===1&&!x[0].disabled?x[0]:null;}
+    function c2(){var w=janAg(),c=cP();return w&&c?qa('nz-select',w).filter(function(x){return visivel(x)&&!c.contains(x)&&(c.compareDocumentPosition(x)&4);})[0]||null:null;}
+    function valor2(){var x=c2();return x?tx(q('.ant-select-selection-selected-value,.ant-select-selection__choice__content',x)):'';}
+    /* se o campo for de botoes ou opcoes soltas em vez de lista */
+    function solto(){var w=janAg(),c=cP();return tp&&w&&c?folhas(w).filter(function(x){return nor(tx(x))===nor(tp)&&!c.contains(x)&&(c.compareDocumentPosition(x)&4);})[0]||null:null;}
+    if(tp){
+      await ate(function(){return c2()||solto();},livre()?1500:6000);vv();
+      if(c2()){
+        /* trocar o problema recria este campo: confere se a escolha ficou e repete */
+        for(var g=0;g<3;g++){
+          await wait(g?900:300);vv();
+          if(!c2())await ate(c2,4000);
+          if(valor2()&&achaTipo(tp,[valor2()])){await wait(700);if(valor2()&&achaTipo(tp,[valor2()])){pend='';break;}continue;}
+          say('Selecionando '+tp+'...');
+          var t2='';
+          try{t2=achaTipo(tp,(await listaSel(c2,vv)).map(tx));}catch(x){vv();}
+          if(t2){var o2=opsAbertas().filter(function(x){return tx(x)===t2;})[0];if(o2)toca(o2);await ate(function(){return valor2()===t2;},3000);}
+          await fechaSel();vv();await wait(700);
+          if(t2&&valor2()===t2){pend='';break;}
+          pend='Não consegui selecionar "'+tp+'" no campo de baixo.';
+        }
+      }else if(solto()&&!livre()){toca(solto());await wait(300);}
+    }
+    var bc=await ate(livre,pend?500:5000);vv();
+    if(!bc||pend){
+      say((pend||'O Continuar ainda não liberou.')+' Complete no Yoda; eu continuo quando o Continuar liberar.',1);
+      if(pend){var v0=valor2();await ate(function(){return !cP()||(valor2()&&valor2()!==v0&&livre());},180000);}
+      else await ate(function(){return !cP()||livre();},180000);
+      vv();bc=livre();
+    }
+    if(!cP()){say('Agora escolha a data no Yoda.');xb.replaceChildren();return;}
     if(!bc)throw new Error('Problema marcado: '+n+'. O botão Continuar não liberou; confira no Yoda.');
     bc.click();
     var foi=await ate(function(){return !cP();},10000);vv();
