@@ -52,7 +52,8 @@ Só roda depois do clique no painel.
 ## Etiquetas do chamado
 Ao clicar em um texto, o painel insere a mensagem (sem enviar) e adiciona a etiqueta pelo botão + do chamado.
 - Pesquisa direto no campo Etiquetas pelo nome salvo no texto. A categoria só é usada se o Yoda não mostrar etiquetas, ou não liberar Concluir, sem ela.
-- Nome igual (sem contar acento, maiúscula, gênero e plural): adiciona direto. Senão, mostra os parecidos, pergunta uma vez e lembra (`yoassist-etiquetas-mapa`).
+- Nome igual (sem contar acento, maiúscula, gênero e plural): adiciona direto. Senão, mostra os parecidos e pergunta.
+- Aprende: a etiqueta escolhida (ou achada sozinha) passa a ser sempre a daquele texto (`yoassist-etiquetas-mapa`). Só muda em Trocar etiqueta deste texto ou em Preencher > Etiqueta > Etiquetas aprendidas > Esquecer.
 - Erro na etiqueta não desfaz o texto nem para o painel: mostra o motivo e "Tentar de novo".
 
 ## Atendimento externo

@@ -760,7 +760,7 @@ async function marcaTag(n,vv){
 }
 function botConcluir(){return until(function(){var x=botCan(janelaTag(),/^concluir$/i);return x.length===1&&!x[0].disabled?x[0]:null;},4000);}
 /* nome igual (sem acento, plural e genero). N junta tudo que apareceu, para sugerir quando nao ha igual */
-function certa(t,N){var a=acha(t,N);return a?a.t:'';}
+function certa(t,N){if(N.indexOf(t)>=0)return t;var a=acha(t,N);return a?a.t:'';}
 function junta(N,L){L.forEach(function(x){if(N.indexOf(x)<0)N.push(x);});}
 async function procuraTag(t,N,vv){
   say('Pesquisando a etiqueta '+t+'...');
@@ -829,8 +829,8 @@ async function etiqueta(b,pre,nome){
   var t=nome||(m&&m.t)||b.e,x=await rodaTag(t,pre);
   if(!x)return;
   if(x.erro){var c=el('div','q'),z=el('div','r');c.append(el('b','','Etiqueta do chamado'),el('div','',b.e));z.append(btn('Tentar de novo',function(){etiqueta(b,'',nome);}));c.append(z);eb.replaceChildren(c);return;}
-  if(x.r==='?'){if(m)gravaMapa(b.e,null);perguntaTag(b,x.N,pre);return;}
-  if(nome)gravaMapa(b.e,{t:x.t});
+  if(x.r==='?'){perguntaTag(b,x.N,pre,m&&!nome?m.t:'');return;}
+  if(x.r==='ok'||nome)gravaMapa(b.e,{t:x.t});
   trocaTag(b,'Etiqueta: '+x.t);solta1();
 }
 /* abre a janela, pesquisa, conclui e fecha. Nunca derruba o painel; null: painel fechado ou outro chamado */
@@ -866,13 +866,24 @@ function formTag(t,N){
   c.append(el('b','','Etiqueta do chamado'));
   if(N){var z=botsTag(t,N,usa);c.append(el('div','',z.children.length?'Nomes parecidos no Yoda:':'Nenhum nome parecido no Yoda. Tente outro.'),z);}
   c.append(campoTag('Nome da etiqueta',usa,t));
+  aprendidas(c);
+}
+function aprendidas(c){
+  var m=mapa(),K=Object.keys(m),I=itens();if(!K.length)return;
+  var d=el('details'),su=el('summary');function conta(){su.textContent='Etiquetas aprendidas ('+Object.keys(mapa()).length+')';}
+  conta();d.append(su);
+  K.map(function(k){var i=I.filter(function(x){return nor(x.e)===k;})[0];return {k:k,e:i?i.e:k,t:m[k]?m[k].t:'sem etiqueta'};}).sort(function(a,b){return a.e.localeCompare(b.e,'pt-BR');}).forEach(function(x){
+    var g=el('div','ci'),z=el('div','r');z.append(btn('Esquecer',function(){gravaMapa(x.k,null);g.remove();conta();say('Certo. O painel vai pesquisar '+x.e+' de novo.');}));
+    g.append(el('b','',x.e),el('div','',x.t),z);d.append(g);});
+  c.append(d);
 }
 /* sem nome igual no Yoda: a pessoa escolhe uma vez e o painel lembra */
-function perguntaTag(b,N,pre){
+function perguntaTag(b,N,pre,sab){
   var c=el('div','q'),w=el('div','r');
-  function usa(n){etiqueta(b,'',n);}
+  function usa(n){if(N.indexOf(n)>=0)gravaMapa(b.e,{t:n});etiqueta(b,'',n);}
+  if(sab)w.append(btn('Tentar de novo',function(){etiqueta(b);}));
   w.append(btn('Não usar etiqueta neste texto',function(){gravaMapa(b.e,0);trocaTag(b,'Sem etiqueta neste texto.');say('Certo, este texto fica sem etiqueta.');solta1();}),btn('Agora não',function(){eb.replaceChildren();solta1();}));
-  c.append(el('b','','Qual etiqueta do Yoda usar para "'+b.e+'"?'),el('div','','Escolha uma vez; o painel lembra nas próximas.'),botsTag(b.e,N,usa),campoTag('Pesquisar outro nome no Yoda',usa),w);eb.replaceChildren(c);c.scrollIntoView({block:'nearest'});
+  c.append(el('b','','Qual etiqueta do Yoda usar para "'+b.e+'"?'),el('div','',sab?'A etiqueta aprendida, '+sab+', não apareceu no Yoda agora. Ela continua guardada até você escolher outra.':'O painel aprende: na próxima vez, este texto usa a etiqueta escolhida.'),botsTag(b.e,N,usa),campoTag('Pesquisar outro nome no Yoda',usa),w);eb.replaceChildren(c);c.scrollIntoView({block:'nearest'});
   say(pre+(N.length?'Não achei a etiqueta '+b.e+' no Yoda. ':'')+'Escolha a etiqueta.');
 }
 /* ---- atendimento externo: Enviar > Suporte Externo > Novo agendamento > tipo de problema. Para antes de Continuar ---- */
@@ -971,7 +982,7 @@ async function externo(b,nome){
     bc.click();
     var foi=await ate(function(){return !cP();},10000);vv();
     say(foi?'Problema: '+n+'. Agora escolha a data no Yoda.':'Cliquei em Continuar, mas a tela não mudou. Confira no Yoda.',!foi);
-    caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){gravaP(b.e,'');perguntaP(b,L);})]);
+    caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){perguntaP(b,L);})]);
   }catch(e){if(e){say(e.message,1);if(vivo&&!/chamado aberto mudou/.test(e.message))oferece(b,'');}}
   finally{bS.remove();rodando=false;trava(false);if(perg&&vivo)perguntaP(b,perg);}
 }
