@@ -4,7 +4,7 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
 
 ## Iniciar análise
 1. **Pílula da rota**
-   - Vermelha, rompimento individual: print da pílula com o protocolo, anexa e envia (5 s para cancelar). Se o aviso estiver fechado, clica no símbolo de recarregar da pílula para abrir e fecha no fim. A foto do atendente é capturada da tela uma vez, com permissão, e guardada só no navegador.
+   - Vermelha, rompimento individual: print da pílula com o protocolo, anexa e envia (5 s para cancelar). Se o aviso estiver fechado, clica no símbolo de recarregar da pílula para abrir e fecha no fim. Imagens que o navegador não deixa copiar (foto do atendente, desenho do aviso) são capturadas da tela uma vez, com permissão, e guardadas só no navegador.
    - Vermelha, rompimento na fibra: só avisa.
    - Verde: segue para o hakuna.
 2. **Hakuna (Resultados dos Testes)**

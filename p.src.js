@@ -35,7 +35,7 @@ async function fontes(fams){
       var m=x[0].style.getPropertyValue('src').match(/url\(["']?([^"')]+)["']?\)/);if(!m)return;
       var c=new AbortController(),t=setTimeout(function(){c.abort();},3000);
       var b=await (await fetch(new URL(m[1],x[1]),{signal:c.signal})).blob();clearTimeout(t);
-      if(b.size>400000)return;
+      if(b.size>1500000)return;
       var u=await new Promise(function(k){var f=new FileReader();f.onload=function(){k(f.result);};f.readAsDataURL(b);});
       out+='@font-face{font-family:'+x[0].style.getPropertyValue('font-family')+';font-weight:'+(x[0].style.getPropertyValue('font-weight')||'normal')+';font-style:'+(x[0].style.getPropertyValue('font-style')||'normal')+';src:url('+u+')}';
     }catch(e){}
@@ -149,32 +149,42 @@ async function b64(u){
 /* foto do atendente: vem de outro site, que nao libera copia. Capturada da tela uma vez e guardada so neste navegador */
 var LF='yoassist-foto';
 function fotos(){try{return JSON.parse(localStorage.getItem(LF))||{};}catch(e){return {};}}
-function guardaFoto(u,d){var f=fotos(),k=Object.keys(f).filter(function(x){return x!==u;}).slice(-2),n={};k.forEach(function(x){n[x]=f[x];});n[u]=d;try{localStorage.setItem(LF,JSON.stringify(n));}catch(e){}memFoto=[u,d];}
-var memFoto=null;
+function guardaFoto(u,d){var f=fotos(),k=Object.keys(f).filter(function(x){return x!==u;}).slice(-9),n={};k.forEach(function(x){n[x]=f[x];});n[u]=d;try{localStorage.setItem(LF,JSON.stringify(n));}catch(e){}}
 function avatar(){var c=q('app-attendance-header .protocol-number');c=c&&c.closest('.status-card');return c&&q('img',c);}
-/* true: a foto pode entrar no print; false: precisa capturar; null: o Yoda nao mostrou foto */
-async function temFoto(){
-  var i=avatar();if(!i)return null;
-  await until(function(){return i.complete;},5000);
-  if(!i.naturalWidth)return null;
-  var u=i.currentSrc||i.src;
-  if(fotos()[u])return true;
-  try{var b=await (await fetch(u,{cache:'reload'})).blob();if(!/^image\//.test(b.type))throw 0;await new Promise(function(k){var f=new FileReader();f.onload=function(){guardaFoto(u,f.result);k();};f.readAsDataURL(b);});return true;}
-  catch(e){return false;}
+/* imagens do print que o navegador nao deixa copiar: [elemento, chave] */
+async function faltam(){
+  var p=pilula(),L=[],a=avatar(),o=[];
+  if(a)L.push([a,a.currentSrc||a.src,a]);
+  if(p)qa('*',p.P).forEach(function(e){
+    if(e.tagName==='IMG')L.push([e,e.currentSrc||e.src,e]);
+    urlsDe(getComputedStyle(e)).forEach(function(u){L.push([e,'el:'+u[1],null]);});
+  });
+  for(var i=0;i<L.length;i++){
+    var e=L[i][0],k=L[i][1],im=L[i][2],u=k.replace(/^el:/,'');
+    if(!u||/^data:/.test(u)||fotos()[k])continue;
+    if(im){await until(function(){return im.complete;},5000);if(!im.naturalWidth)continue;}
+    try{var b=await (await fetch(u,{cache:'reload'})).blob();if(!/^image\//.test(b.type))throw 0;
+      if(im)await new Promise(function(z){var f=new FileReader();f.onload=function(){guardaFoto(k,f.result);z();};f.readAsDataURL(b);});}
+    catch(x){o.push([e,k]);}
+  }
+  return o;
 }
-async function capturaFoto(){
+async function capturaImagens(L){
   var ms;
   try{
     ms=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:false,preferCurrentTab:true});
     host.style.visibility='hidden';
     var v=D.createElement('video');v.muted=true;v.srcObject=ms;await v.play();
-    var i=avatar();i.scrollIntoView({block:'center',behavior:'instant'});await wait(1000);
-    var b=i.getBoundingClientRect(),kx=v.videoWidth/innerWidth,ky=v.videoHeight/innerHeight,cs=getComputedStyle(i),bl=parseFloat(cs.borderLeftWidth)||0,bt=parseFloat(cs.borderTopWidth)||0;
+    L[0][0].scrollIntoView({block:'center',behavior:'instant'});await wait(1000);
+    var kx=v.videoWidth/innerWidth,ky=v.videoHeight/innerHeight;
     if(Math.abs(kx/ky-1)>.03)throw new Error('escolha esta aba do Yoda');
-    if(D.elementFromPoint(b.left+b.width/2,b.top+b.height/2)!==i)throw new Error('sua foto está coberta por outra janela do Yoda');
-    var w=b.width-2*bl,h=b.height-2*bt,c=D.createElement('canvas');c.width=Math.round(w*kx);c.height=Math.round(h*ky);
-    c.getContext('2d').drawImage(v,(b.left+bl)*kx,(b.top+bt)*ky,w*kx,h*ky,0,0,c.width,c.height);
-    guardaFoto(i.currentSrc||i.src,c.toDataURL('image/png'));return '';
+    var pr=L.map(function(x){
+      var i=x[0],b=i.getBoundingClientRect(),cs=getComputedStyle(i),bl=parseFloat(cs.borderLeftWidth)||0,bt=parseFloat(cs.borderTopWidth)||0,w=b.width-2*bl,h=b.height-2*bt,t=D.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+      if(!t||!(t===i||i.contains(t)||t.contains(i)))throw new Error('a foto ou o desenho está fora da tela ou coberto por outra janela');
+      var c=D.createElement('canvas');c.width=Math.max(1,Math.round(w*kx));c.height=Math.max(1,Math.round(h*ky));
+      c.getContext('2d').drawImage(v,(b.left+bl)*kx,(b.top+bt)*ky,w*kx,h*ky,0,0,c.width,c.height);return [x[1],c.toDataURL('image/png')];
+    });
+    pr.forEach(function(x){guardaFoto(x[0],x[1]);});return '';
   }catch(e){return e.name==='NotAllowedError'?'Captura não permitida.':'Não foi possível capturar: '+e.message+'.';}
   finally{if(ms)ms.getTracks().forEach(function(t){t.stop();});host.style.visibility='';}
 }
@@ -193,16 +203,56 @@ async function abreAviso(segue){
     fora=0;return false;},45000);
   segue();return !!ab;
 }
+/* propriedades de estilo que carregam imagem de fora */
+function urlsDe(cs){
+  var o=[];['background-image','-webkit-mask-image','mask-image','border-image-source'].forEach(function(p){
+    var m,re=/url\("([^"]+)"\)/g,v=cs.getPropertyValue(p)||'';while((m=re.exec(v)))if(!/^(data:|#)/.test(m[1])&&m[1].indexOf(location.href.split('#')[0]+'#')!==0)o.push([p,m[1]]);});
+  return o;
+}
+/* mascaras, degrades e <use> apontam para pecas que podem estar em outro ponto da pagina ou em outro arquivo */
+async function refs(root){
+  var N='http://www.w3.org/2000/svg',X='http://www.w3.org/1999/xlink',df=null;
+  function poe(e){if(!df){df=D.createElementNS(N,'svg');df.setAttribute('style','position:absolute;width:0;height:0');root.append(df);}df.append(e);}
+  var us=qa('use',root);
+  for(var i=0;i<us.length;i++){
+    var h=us[i].getAttribute('href')||us[i].getAttributeNS(X,'href')||'',a=h.split('#');
+    if(!a[1])continue;
+    if(a[0])try{
+      var x=new DOMParser().parseFromString(await (await fetch(a[0])).text(),'image/svg+xml').getElementById(a[1]);
+      if(x&&!root.querySelector('[id="'+CSS.escape(a[1])+'"]'))poe(D.importNode(x,true));
+    }catch(e){}
+    us[i].removeAttributeNS(X,'href');us[i].setAttribute('href','#'+a[1]);
+  }
+  for(var v=0;v<4;v++){
+    var ids={},t=root.innerHTML,m,re=/url\((?:&quot;|["'])?#([^"'&)]+)|href="#([^"]+)"/g;while((m=re.exec(t)))ids[m[1]||m[2]]=1;
+    var f=Object.keys(ids).filter(function(k){return !root.querySelector('[id="'+CSS.escape(k)+'"]')&&D.getElementById(k);});
+    if(!f.length)break;f.forEach(function(k){poe(D.getElementById(k).cloneNode(true));});
+  }
+}
 /* els: elementos a desenhar; medir: elementos que definem o recorte; box/off: lista rolada */
 async function desenha(els,medir,fundo,P,box,off,folga){
-  var fams=[],imgs=[];
+  var fams=[],imgs=[],css=[];
+  function familias(cs){cs.fontFamily.split(',').forEach(function(x){x=x.replace(/["']/g,'').trim();if(fams.indexOf(x)<0)fams.push(x);});}
+  function estilo(cs){var t='';for(var i=0;i<cs.length;i++)t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';return t.split(location.href.split('#')[0]+'#').join('#');}
+  /* ::before e ::after viram elementos de verdade: e onde ficam as fontes de icones */
+  function pseudo(n,qual,to){
+    if(n instanceof SVGElement||/^(IMG|INPUT|TEXTAREA|SELECT|BR|HR)$/.test(n.tagName))return;
+    var cs=getComputedStyle(n,qual),ct=cs.content;
+    if(!ct||ct==='none'||ct==='normal'||cs.display==='none')return;
+    var e=D.createElement('span'),m=ct.match(/^"((?:[^"\\]|\\.)*)"/);
+    e.setAttribute('style',estilo(cs)+'transition:none;animation:none;');familias(cs);
+    if(m)e.textContent=m[1].replace(/\\(.)/g,'$1');
+    if(urlsDe(cs).length)css.push([e,null,cs]);
+    to.append(e);
+  }
   function clone(n){
     if(n.nodeType===3)return n.cloneNode();
     if(n.nodeType!==1||/^(script|style|template)$/i.test(n.tagName))return null;
-    var c=n.cloneNode(false),cs=getComputedStyle(n),t='';
-    for(var i=0;i<cs.length;i++)t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';
-    cs.fontFamily.split(',').forEach(function(x){x=x.replace(/["']/g,'').trim();if(fams.indexOf(x)<0)fams.push(x);});
+    if(n.tagName==='CANVAS'){var dc='';try{dc=n.toDataURL();}catch(e){}var ci=D.createElement('img');ci.setAttribute('style',estilo(getComputedStyle(n)));if(dc)ci.setAttribute('src',dc);return ci;}
+    var c=n.cloneNode(false),cs=getComputedStyle(n),t=estilo(cs);
+    familias(cs);
     c.removeAttribute('class');if(n.tagName==='IMG'){c.removeAttribute('srcset');imgs.push([c,n.currentSrc||n.src]);}c.setAttribute('style',t+'transition:none;animation:none;');
+    if(urlsDe(cs).length)css.push([c,n,cs]);
     /* o aviso pode crescer se o texto quebrar em mais linhas */
     if(n.tagName==='DIV'&&n.closest('.card-popup')){c.style.minHeight=cs.height;c.style.height='auto';c.style.bottom='auto';c.style.setProperty('block-size','auto');}
     /* texto de uma linha na tela continua em uma linha, mesmo com outra fonte */
@@ -212,7 +262,10 @@ async function desenha(els,medir,fundo,P,box,off,folga){
     }
     var to=c;
     if(n===box){c.style.overflow='hidden';to=D.createElement('div');to.setAttribute('style','position:relative;top:'+(-off)+'px;width:'+box.clientWidth+'px');c.style.display='block';c.append(to);}
-    n.childNodes.forEach(function(k){var z=clone(k);if(z)to.append(z);});
+    pseudo(n,'::before',to);
+    /* icone feito com shadow DOM */
+    (n.shadowRoot||n).childNodes.forEach(function(k){var z=clone(k);if(z)to.append(z);});
+    pseudo(n,'::after',to);
     return c;
   }
   var rs=medir.map(function(e){return e.getBoundingClientRect();});
@@ -221,6 +274,14 @@ async function desenha(els,medir,fundo,P,box,off,folga){
   var root=D.createElement('div');root.setAttribute('style','position:relative;width:'+W+'px;height:'+H+'px;background:'+fundo+';overflow:hidden');
   els.map(function(e){return [e,e.getBoundingClientRect()];}).forEach(function(x){var w=D.createElement('div'),c=clone(x[0]);w.setAttribute('style','position:absolute;left:'+(x[1].left-l)+'px;top:'+(x[1].top-t)+'px;width:'+x[1].width+'px;height:'+x[1].height+'px');c.style.margin='0';w.append(c);root.append(w);});
   await Promise.all(imgs.map(async function(x){try{x[0].setAttribute('src',await b64(x[1]));}catch(e){x[0].removeAttribute('src');x[0].removeAttribute('alt');}}));
+  await Promise.all(css.map(async function(x){
+    for(var us=urlsDe(x[2]),i=0;i<us.length;i++){
+      var p1=us[i][0],u=us[i][1],g=fotos()['el:'+u];
+      if(g){['mask-image','-webkit-mask-image'].forEach(function(z){x[0].style.setProperty(z,'none');});x[0].style.background='url('+g+') 0 0/100% 100% no-repeat';break;}
+      try{x[0].style.setProperty(p1,x[2].getPropertyValue(p1).split('"'+u+'"').join('"'+await b64(u)+'"'));}catch(e){}
+    }
+  }));
+  await refs(root);
   var stl=D.createElement('style');stl.textContent=await fontes(fams);root.prepend(stl);
   var K=2,xml=new XMLSerializer().serializeToString(root).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W*K+'" height="'+H*K+'" viewBox="0 0 '+W+' '+H+'"><foreignObject width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
@@ -261,9 +322,9 @@ s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
 function say(m,e){s.textContent=m;s.className='s'+(e?' e':'');}
 var bI=btn('Iniciar análise',function(){analisa();},'m'),bX=btn('Cancelar envio',function(){cancel=true;}),bR=btn('Refazer e enviar',function(){envia(ultimo,true);}),
-  bP=btn('Enviar só a pílula',function(){soPilula=true;}),bF=btn('Incluir minha foto',function(){if(!pedeFoto){pedeFoto=capturaFoto();querFoto=1;}},'m'),bG=btn('Enviar sem foto',function(){querFoto=2;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar),bT=btn('Textos',function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}textos([]);tb.scrollIntoView({block:'start'});}),bV=btn('Parar re-verificação',function(){paraRev=true;});
+  bP=btn('Enviar só a pílula',function(){soPilula=true;}),bF=btn('Incluir imagens',function(){if(!pedeFoto&&semCopia.length){pedeFoto=capturaImagens(semCopia);querFoto=1;}},'m'),bG=btn('Enviar sem imagens',function(){querFoto=2;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar),bT=btn('Textos',function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}textos([]);tb.scrollIntoView({block:'start'});}),bV=btn('Parar re-verificação',function(){paraRev=true;});
 var paraRev=false;bV.hidden=true;
-var querFoto=0,pedeFoto=null;bF.hidden=bG.hidden=true;
+var querFoto=0,pedeFoto=null,semCopia=[];bF.hidden=bG.hidden=true;
 bX.hidden=bR.hidden=bP.hidden=inf.hidden=true;
 h.append(el('span','','YoAssist'),btn('Fechar',fechar));
 r.append(bF,bG,bI,bV,bR,bP,bX,bT,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);
@@ -322,16 +383,18 @@ async function envia(tipo,forca){
     if(!pronto)throw new Error(T.falta()+' Nada foi enviado.');
     if(tipo==='rota'){
       mostra(pilula());
-      if(await temFoto()===false){
+      semCopia=await faltam();
+      if(semCopia.length){
         querFoto=0;bF.hidden=bG.hidden=false;
-        say('O navegador bloqueia a cópia da sua foto. Clique em Incluir minha foto e permita compartilhar esta aba. Só precisa uma vez.');
+        var qf=semCopia.some(function(x){return x[0]===avatar();}),qd=semCopia.some(function(x){return x[0]!==avatar();});
+        say('O navegador bloqueia a cópia '+(qf&&qd?'da sua foto e do desenho do aviso':qf?'da sua foto':'do desenho do aviso')+'. Clique em Incluir imagens e permita compartilhar esta aba. Só precisa uma vez.');
         while(true){
           await until(function(){return querFoto||cancel||!vivo||chave()!==k;},120000);segue();
-          if(!querFoto)throw new Error('A foto não foi incluída. Nada foi enviado.');
+          if(!querFoto)throw new Error('As imagens não foram incluídas. Nada foi enviado.');
           if(querFoto===2)break;
           querFoto=0;var ef=await pedeFoto;pedeFoto=null;segue();
           if(!ef)break;
-          say(ef+' Tente de novo ou envie sem foto.',1);
+          say(ef+' Tente de novo ou envie sem imagens.',1);
         }
         bF.hidden=bG.hidden=true;
         if(!T.pronto())throw new Error('O aviso da pílula fechou. Nada foi enviado.');
