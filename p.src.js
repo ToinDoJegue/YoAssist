@@ -98,7 +98,7 @@ function diagnostico(ts){
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
 var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok'.split(' ');
-function coleta(){
+function coleta(so){
   var al={},n={mac:0,sn:0};
   function ap(t,k){k=k.toUpperCase();if(!al[k])al[k]=t+(++n[t]);return '['+al[k]+']';}
   function mk(t,livre){
@@ -135,6 +135,7 @@ function coleta(){
     return o+'</'+e.tagName.toLowerCase()+'>';
   }
   var L=['YOASSIST-COLETA v1'];
+  if(so)return {t:'## TELA\n'+anda(so)};
   qa('.cdk-overlay-container .cdk-overlay-pane,.cdk-overlay-container .ant-modal,.cdk-overlay-container .ant-drawer,nz-modal-container,nz-message-container,nz-notification-container')
     .filter(function(e,i,a){return serve(e)&&tx(e)&&!a.some(function(o){return o!==e&&o.contains(e);});}).forEach(function(e){L.push('## JANELA',anda(e));});
   var jan=L.length>1;
@@ -450,7 +451,7 @@ function foto(){
   var k=chave(),n=tx(sel()),anexo=!!q('input#upload'),rol=[D.scrollingElement].concat(qa('.outlet,.fiber-card__body,brisanet-config-report .card *')).filter(function(e){return e&&(e.scrollTop||e===D.scrollingElement);}).map(function(e){return [e,e.scrollTop];});
   return async function(mantemAnexo){
     if(chave()!==k)return;
-    await fechaSin();await fechaSp();await fechaGer();await fechaCan();
+    await fechaDis();await fechaSin();await fechaSp();await fechaGer();await fechaCan();
     if(chave()!==k)return;
     var a=sel(),b=n&&abas().filter(function(x){return tx(x)===n;})[0];
     if(b&&a!==b){var c=q('.fiber-card__body'),h=c?c.innerHTML:'';b.click();await until(function(){var d=q('.fiber-card__body');return d&&d.innerHTML!==h;},3000);}
@@ -937,7 +938,7 @@ function porta(t){var o=[],m,re=/\b(?:lan|eth(?:ernet)?|porta(?:\s*lan)?)\s*[-_:
 function lePecas(e){
   var o=[];
   /* tabela: usa os titulos das colunas */
-  qa('tbody tr',e).forEach(function(l){
+  qa('tbody tr',e).filter(visivel).forEach(function(l){
     var c=qa('td',l).map(tx),m=macs(c.join(' | '));if(!m.length)return;
     var tb1=l.closest('table'),h=qa('th',tb1).length?qa('th',tb1):qa('th',e);h=h.map(function(x){return nor(tx(x));});
     var i=h.length===c.length?h.findIndex(function(x){return /\b(porta|interface|lan|conexao|conectado)\b/.test(x);}):-1,p=i>=0&&/^\d$/.test(c[i])?c[i]:porta(i>=0?c[i]:c.join(' | '));
@@ -951,51 +952,79 @@ function lePecas(e){
   });
   return o;
 }
+/* tela "Dispositivos Conectados" (Diagrama | Listagem): maior bloco com o titulo e a Listagem, fora do card da ONU */
+function telaDis(){
+  var l=qa('*').filter(function(x){return !x.children.length&&/^Listagem$/i.test(tx(x))&&visivel(x);}).pop();if(!l)return null;
+  var e=l;while(e.parentElement&&e.parentElement!==D.body&&!e.parentElement.classList.contains('cdk-overlay-container')&&!e.parentElement.querySelector('.fiber-card'))e=e.parentElement;
+  return /Dispositivos Conectados/i.test(tx(e))?{e:e,l:l}:null;
+}
+async function fechaDis(){
+  var w=telaDis();if(!w)return;
+  /* o X fica na linha do titulo, depois de Listagem */
+  var h=w.l;while(h!==w.e&&!/Dispositivos Conectados/i.test(tx(h)))h=h.parentElement;
+  var x=qa('button,[role=button],svg,i',h).filter(function(y){return visivel(y)&&!tx(y)&&(w.l.compareDocumentPosition(y)&4)&&y.getBoundingClientRect().left>=w.l.getBoundingClientRect().right-2;}).pop();
+  if(x)toca(x);
+  if(!await until(function(){return !telaDis();},2500)){D.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',keyCode:27,bubbles:true}));await until(function(){return !telaDis();},1500);}
+}
 async function dispositivos(k,mac){
-  var its=[],b;
+  var its=[],b,tit=D.title;
   function add(st,t,d){its.push({st:st,t:t,d:d||''});}
   function sai(p){return {passo:p,itens:its};}
-  function v2(){if(!vivo)throw null;if(chave()!==k)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');}
-  function falhou(d){if(jSin)colDis=coleta().t;add('atencao','Dispositivos conectados não verificados',d);return sai('ger_manual');}
+  function v2(){if(!vivo)throw null;if(D.title!==tit)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');}
+  function falhou(d){add('atencao','Dispositivos conectados não verificados',d);return sai('ger_manual');}
   if(!mac)return falhou('Não achei o MAC do roteador em Informações Roteador.');
-  try{b=await botao('Dispositivos conectados',k,'rede');}catch(e){v2();return falhou(e.message);}
-  v2();
-  var antes=janelas(),av=avisos(),cb=q('.fiber-card__body'),t0=cb?tx(cb):'',ant=null,desde=Date.now(),onde=null,er='';
-  b.click();
-  var ok=await until(function(){
-    if(!vivo||chave()!==k)return true;
-    var n=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x)&&avisoRuim(x);})[0];if(n){er=tx(n);return true;}
-    onde=janelas().filter(function(x){return antes.indexOf(x)<0;}).filter(function(x,i,a){return !a.some(function(y){return y!==x&&y.contains(x);});})[0]||null;
-    if(onde)jSin=onde;
-    else{var c=q('.fiber-card__body');if(c&&tx(c)!==t0&&macs(tx(c)).length)onde=c;}
-    if(!onde||qa('.ant-spin-spinning,.anticon-loading,[class*=skeleton]',onde).some(visivel)){ant=null;return false;}
-    var t=onde.innerText;if(t!==ant){ant=t;desde=Date.now();}
-    /* com MAC na tela decide logo; vazia, espera mais para nao confundir com carregando */
-    return Date.now()-desde>=(macs(t).length?1500:/nenhum|n[aã]o h[aá]|sem dispositivo/i.test(t)?3000:8000);},45000);
-  v2();
-  if(er){await fechaSin();return falhou('O Yoda retornou: '+er);}
-  if(!onde)return falhou('A tela de dispositivos conectados não abriu.');
-  if(!ok){var f0=falhou('A tela não terminou de carregar.');await fechaSin();return f0;}
-  var L=lePecas(onde),pg;
-  /* tabela com mais de uma pagina */
-  for(var g=0;g<20&&(pg=q('.ant-pagination-next:not(.ant-pagination-disabled)',onde));g++){
-    var a0=tx(onde);(q('a,button',pg)||pg).click();
-    if(!await until(function(){return tx(onde)!==a0;},3000))break;
-    v2();L=L.concat(lePecas(onde));
+  var L=[],abriu=false,onu=false,er='';
+  for(var n=1;n<=3&&!L.length;n++){
+    var av=avisos();
+    say('3/3 Procurando o roteador nos dispositivos conectados ('+n+'/3)...');
+    await fechaDis();
+    try{b=await botao('Dispositivos conectados',k,'rede');}catch(x){v2();er=x.message;continue;}
+    v2();b.click();
+    await until(function(){
+      if(!vivo||D.title!==tit||telaDis())return true;
+      var a=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x)&&avisoRuim(x);})[0];if(a)er='O Yoda retornou: '+tx(a);return !!a;},12000);
+    v2();if(!telaDis())continue;
+    abriu=true;await wait(300);
+    var w=telaDis();if(!w)continue;toca(w.l);
+    /* a secao ONU abre pela seta; pode demorar a aparecer */
+    function secao(){var y=telaDis();return y&&folhas(y.e).filter(function(x){return /^ONU$/i.test(tx(x));})[0];}
+    function aberta(){var y=telaDis();return !!y&&(folhas(y.e).some(function(x){return /^(MAC|Interface)$/i.test(tx(x));})||macs(y.e.innerText||'').length>0||/nenhum|n[aã]o h[aá] dados|sem dispositivo/i.test(y.e.innerText||''));}
+    await until(function(){return !vivo||D.title!==tit||aberta()||secao();},8000);v2();
+    await wait(500);
+    if(!aberta()){
+      var so=secao();if(!so)continue;
+      toca(so);
+      if(!await until(aberta,1500)){
+        var li=so,ic;while(li&&!(ic=qa('svg,i',li).filter(function(x){return visivel(x)&&x.getBoundingClientRect().left>so.getBoundingClientRect().right;}).pop())&&li.parentElement&&telaDis()&&li!==telaDis().e)li=li.parentElement;
+        if(ic)toca(ic);
+        await until(aberta,1500);
+      }
+      v2();
+    }
+    onu=onu||aberta();
+    var ant=null,desde=0;
+    /* dados podem levar alguns segundos */
+    await until(function(){
+      if(!vivo||D.title!==tit)return true;
+      var y=telaDis(),t=y?y.e.innerText:'';if(!macs(t).length)return false;
+      if(t!==ant){ant=t;desde=Date.now();}return Date.now()-desde>=1200;},10000);
+    v2();
+    if(telaDis())L=lePecas(telaDis().e);
+    if(L.length?L.some(function(x){return x.m===mac&&!x.p;}):n===3)colDis=coleta().t+'\n'+(telaDis()?coleta(telaDis().e).t:'');
   }
-  var eu=L.filter(function(x){return x.m===mac;}),vazia=!L.length&&/nenhum|n[aã]o h[aá]|sem dispositivo/i.test(onde.innerText||'');
-  if((!L.length&&!vazia)||(eu.length===1&&!eu[0].p))colDis=coleta().t;
-  await fechaSin();v2();
+  await fechaDis();v2();
+  if(!abriu)return falhou(er||'A tela de dispositivos conectados não abriu.');
+  if(!L.length&&!onu)return falhou('Não consegui abrir a lista da ONU.');
+  var eu=L.filter(function(x){return x.m===mac;});
   function lugar(x){return x.p?'LAN '+x.p:x.w?'Wi-Fi':'porta não informada';}
   var lista=L.length?'Encontrados ('+L.length+'): '+L.slice(0,8).map(function(x){return x.m+' em '+lugar(x);}).join('; ')+(L.length>8?'; e mais '+(L.length-8):'')+'.':'';
-  if(!L.length&&!vazia){add('atencao','Dispositivos conectados não verificados','A tela abriu, mas não reconheci nenhum MAC.');return sai('ger_manual');}
   if(eu.length>1){add('erro','MAC do roteador repetido '+eu.length+' vezes',mac+' aparece em '+eu.map(lugar).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+'.');return sai('ger_varios');}
   if(eu.length&&eu[0].p==='1'){add('ok','Roteador conectado na LAN 1 da ONU','MAC '+mac+'.');return sai('ger_ok');}
   if(eu.length&&eu[0].p){add('erro','Roteador na LAN '+eu[0].p+' da ONU, e não na LAN 1','MAC '+mac+'.');return sai('ger_porta');}
   if(eu.length){add('atencao','Roteador encontrado, mas sem a porta','MAC '+mac+' aparece como '+lugar(eu[0])+'.');return sai('ger_manual');}
   /* a porta WAN costuma ter MAC vizinho ao da etiqueta: avisa, sem dar como certo */
   var viz=L.filter(function(x){return x.m.slice(0,14)===mac.slice(0,14)&&Math.abs(parseInt(x.m.slice(15),16)-parseInt(mac.slice(15),16))<=8;})[0];
-  add('erro','Roteador não aparece nos dispositivos conectados',(L.length?'O MAC '+mac+' não está na lista. ':'Nenhum dispositivo conectado na ONU. ')+(viz?'Há um MAC quase igual, '+viz.m+' em '+lugar(viz)+', que pode ser do mesmo roteador. ':'')+lista);
+  add('erro','Roteador não aparece nos dispositivos conectados',(L.length?'O MAC '+mac+' não está na lista. ':'Nenhum dispositivo apareceu na ONU em 3 tentativas. ')+(viz?'Há um MAC quase igual, '+viz.m+' em '+lugar(viz)+', que pode ser do mesmo roteador. ':'')+lista);
   return sai(viz?'ger_manual':'ger_sem');
 }
 /* minutos entre a ultima resposta (dd/mm/aaaa hh:mm) e o relogio do computador */
@@ -1099,11 +1128,11 @@ function opcoes(passo,mac,k,extra,irregular){
         ['Reiniciar a ONU','Esperar 2 minutos','Ativar a ONU','Ativar o roteador'],
         [btn('Iniciar procedimento',function(){procede(k);},'m')].concat(v?[volta()]:[]));}
     if(passo==='ger_ok')reinicia();
-    else if(passo==='ger_sem')nova('O que fazer','Verifique com o cliente se o roteador está ligado e com o cabo da ONU conectado. Depois, inicie a análise de novo.');
+    else if(passo==='ger_sem')nova('O que verificar com o cliente','Provável problema no local. Depois de conferir, inicie a análise de novo.',['Roteador ligado e com luzes acesas; testar outra tomada','Cabo bem encaixado da LAN 1 da ONU até a WAN do roteador','Se continuar, testar outro cabo de rede']);
     else if(passo==='ger_varios')nova('O que fazer','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN e inicie a análise de novo.');
     else if(passo==='ger_porta')nova('O que fazer','Peça ao cliente para passar o cabo para a LAN 1 da ONU e inicie a análise de novo.');
     else if(passo==='ger_manual'){
-      nova('Confira no Yoda','Em Configurações da rede, Dispositivos conectados, veja se o MAC '+(mac||'do roteador')+' está na LAN 1.',null,[btn('Está na LAN 1',function(){reinicia(true);})]);
+      nova('Confira no Yoda','Em Configurações da rede, Dispositivos conectados, Listagem, abra a ONU e veja se o MAC '+(mac||'do roteador')+' está na LAN 1.',null,[btn('Está na LAN 1',function(){reinicia(true);})]);
     }else if(passo==='normal'){
       nova('Procedimento: otimizar canal','Para lentidão ou quedas. O Wi-Fi do cliente pode cair por alguns instantes.',
         ['Otimizar canal pelo Yoda','Se der erro, trocar manualmente: 2.4 GHz para 1, 6 ou 11 (modo BGN) e 5.8 GHz (modo AC), sempre no canal mais distante do atual, e salvar'],
