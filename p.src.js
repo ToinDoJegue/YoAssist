@@ -317,8 +317,8 @@ var TIPOS={
 /* ---- painel ---- */
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
-st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.bu{position:relative;margin-bottom:9px}.bu svg{position:absolute;left:9px;top:8px;width:16px;height:16px;fill:none;stroke:#46505f;stroke-width:1.6;stroke-linecap:round}.bu input{width:100%;font-size:13px;padding:7px 8px 7px 31px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}button.c{padding:4px 9px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}button.c[aria-pressed=true]{background:#001550;border-color:#001550;color:#fff}.ex{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;background:#fff3d6;color:#6b4300}.ci{border-top:1px solid #dde3ec;padding:9px 0}.pv{margin-top:4px;color:#46505f;max-height:54px;overflow:hidden}.av{color:#8a4b00;margin-bottom:8px}.q label>input:not([type=radio]){display:block;width:100%;font-size:13px;padding:7px 8px;margin-top:4px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}.q label>textarea{margin-top:4px}.q select{display:block;width:100%;font-size:13px;padding:6px 8px;margin-top:4px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}fieldset{border:0;margin:8px 0 0;padding:0}legend{padding:0}.q .ra{display:inline-flex;align-items:center;gap:5px;margin:4px 14px 0 0}.q .ra input{width:auto;margin:0}details>.r{margin-top:6px}.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}summary{cursor:pointer;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}[role=tablist]{display:flex}.n{flex:none;border-bottom:1px solid #dde3ec;background:#f5f7fb}.n button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#46505f;padding:9px 4px 6px;font-weight:600}.n button[aria-selected=true]{border-bottom-color:#0858ce;color:#0858ce;background:#fff}.sn{gap:5px;flex-wrap:wrap;margin-bottom:10px}.sn button{padding:4px 10px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}.sn button[aria-selected=true]{background:#001550;border-color:#001550;color:#fff}button:focus-visible{outline:2px solid #f08a24;outline-offset:1px}.g{margin-bottom:10px}.g p{margin:0 0 8px;color:#46505f}.g .t{font-weight:600;margin:12px 0 6px;color:#1c2536}.b:not(:has(button:not([hidden]))),.min .b:not(:has(button:not([hidden]):not(.rf))){display:none}.h{flex-wrap:wrap}.hs{display:none!important}.min{width:270px!important;height:auto!important;min-height:0;resize:none}.min .n,.min .f,.min .rf{display:none}.min .h .hs{display:block!important;flex:1 0 100%;font-weight:400;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.min .hs:empty{display:none!important}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
-var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),hs=el('span','hs'),xb=el('div'),sg=el('div'),nv=el('div','n'),so=false,th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),eb=el('div'),r=el('div','r');
+st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.bu{position:relative;margin-bottom:9px}.bu svg{position:absolute;left:9px;top:8px;width:16px;height:16px;fill:none;stroke:#46505f;stroke-width:1.6;stroke-linecap:round}.bu input{width:100%;font-size:13px;padding:7px 8px 7px 31px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}button.c{padding:4px 9px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}button.c[aria-pressed=true]{background:#001550;border-color:#001550;color:#fff}.ex{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;background:#fff3d6;color:#6b4300}.ci{border-top:1px solid #dde3ec;padding:9px 0}.pv{margin-top:4px;color:#46505f;max-height:54px;overflow:hidden}.av{color:#8a4b00;margin-bottom:8px}.q label>input:not([type=radio]){display:block;width:100%;font-size:13px;padding:7px 8px;margin-top:4px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}.q label>textarea{margin-top:4px}.q select{display:block;width:100%;font-size:13px;padding:6px 8px;margin-top:4px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}fieldset{border:0;margin:8px 0 0;padding:0}legend{padding:0}.q .ra{display:inline-flex;align-items:center;gap:5px;margin:4px 14px 0 0}.q .ra input{width:auto;margin:0}details>.r{margin-top:6px}.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}summary{cursor:pointer;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}[role=tablist]{display:flex}.n{flex:none;border-bottom:1px solid #dde3ec;background:#f5f7fb}.n button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#46505f;padding:9px 4px 6px;font-weight:600}.n button[aria-selected=true]{border-bottom-color:#0858ce;color:#0858ce;background:#fff}.sn{gap:5px;flex-wrap:wrap;margin-bottom:10px}.sn button{padding:4px 10px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}.sn button[aria-selected=true]{background:#001550;border-color:#001550;color:#fff}button:focus-visible{outline:2px solid #f08a24;outline-offset:1px}.g{margin-bottom:10px}.g p{margin:0 0 8px;color:#46505f}.g .t{font-weight:600;margin:12px 0 6px;color:#1c2536}.b:not(:has(button:not([hidden]))),.min .b:not(:has(button:not([hidden]):not(.rf))){display:none}.h{flex-wrap:wrap}.hs{display:none!important}.min{width:270px!important;height:auto!important;min-height:0;resize:none}.min .n,.min .f,.min .rf{display:none}.ag{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-bottom:9px;cursor:pointer}.ag input{margin:0;width:15px;height:15px}.ag small{flex:1 0 100%;font-size:12px;color:#8a4b00}.ag small:empty{display:none}.q li.ok::marker{content:\'✓ \'}.q li.ok{color:#1b7f43}.q li.ag2{font-weight:600}.min .h .hs{display:block!important;flex:1 0 100%;font-weight:400;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.min .hs:empty{display:none!important}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
+var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),hs=el('span','hs'),xb=el('div'),ag=el('label','ag'),sg=el('div'),nv=el('div','n'),so=false,th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),eb=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
 function say(m,e){if(so)m=m.replace(/^3\/3 /,'');s.textContent=hs.textContent=m;s.className='s'+(e?' e':'');}
@@ -346,7 +346,7 @@ var nA=guias('sn',[['completa','Completa'],['etapa','Por etapa'],['proc','Proced
   nR=guias('sn',[['textos','Textos'],['etiqueta','Etiqueta'],['externo','Externo'],['meus','Meus textos']],function(x){abreR(x);});
 function subAn(x){marca(nA,x);Object.keys(gA).forEach(function(y){gA[y].hidden=y!==x;});}
 sec.A=el('div');sec.A.append(nA,gA.completa,gA.etapa,gA.proc,inf,lst,sg);
-sec.R=el('div');sec.R.append(nR,eb,xb,tb);
+sec.R=el('div');sec.R.append(nR,ag,xb,eb,tb);
 sec.P=el('div');sec.P.append(grupo(el('p','','Gera o print, anexa no chamado e envia em 5 segundos.'),fila(bQ,bH)),th,grupo(el('div','t','Ajuste do painel'),el('p','','Copia a estrutura da tela para corrigir o YoAssist.'),bC));
 subAn('completa');
 r.append(bF,bG,bV,bR,bP,bX);f.append(s,sec.A,sec.R,sec.P);bb.append(r);p.append(h,nv,f,bb);sh.append(st,p);
@@ -356,10 +356,11 @@ function abre(x,sub){
   if(x!=='R')return;
   /* sugestao de outro chamado nao vale neste */
   if(ultSit.length&&ultK!==chave())sugere([]);
+  if(agP!==protocolo()){agP=protocolo();agB=null;}pintaAg();
   if(sub||!subR)abreR(sub||'textos');
 }
 function abreR(x){if(x==='textos')textos();else if(x==='meus')listaMeus();else if(x==='externo')formExt();else formTag();}
-function subRe(x){subR=x;marca(nR,x);eb.hidden=x!=='textos';xb.hidden=x!=='textos'&&x!=='externo';}
+function subRe(x){subR=x;marca(nR,x);eb.hidden=x!=='textos';xb.hidden=ag.hidden=x!=='textos'&&x!=='externo';pintaAg();}
 function minimiza(v){
   p.classList.toggle('min',v);bM.textContent=v?'Abrir':'Minimizar';
   if(host.style.left){var b=p.getBoundingClientRect();poe(b.left,b.top);}
@@ -405,15 +406,20 @@ async function modo(sel){var e=q(sel);if(e)return e;var b=q('#toggle_upload');if
 
 async function envia(tipo,forca,man){
   if(rodando)return;
-  var T=Object.create(TIPOS[tipo]),volta=foto(),naoVale='A pílula não mostra mais rompimento individual. Nada foi enviado.',duvida=false,abriu=false;
+  var T=Object.create(TIPOS[tipo]),volta=foto(),naoVale='A pílula não mostra mais rompimento individual. Nada foi enviado.',duvida=false,abriu=false,res='';
   rodando=true;cancel=soPilula=false;ultimo=tipo;ultMan=!!man;
-  if(man&&tipo==='rota'){naoVale='A pílula não está vermelha. Nada foi enviado.';T.vale=function(){var p=pilula();return !!p&&p.cor==='vermelho';};}
-  (aba==='A'?sec.A:sec.P).insertBefore(th,aba==='A'?null:sec.P.lastChild);bR.hidden=true;trava(true);bX.hidden=false;th.replaceChildren();
-  var k=chave();
-  function segue(){if(!vivo||cancel)throw new Error('Envio cancelado.');if(chave()!==k)throw new Error('O chamado aberto mudou. Nada foi enviado.');}
+  if(man==='livre'&&tipo==='rota'){
+    T.vale=function(){return true;};
+    T.pronto=function(){var p=pilula();return !!p&&!!protocolo()&&(p.cor!=='vermelho'||!!p.aviso||soPilula);};
+    T.espera=function(){var p=pilula();return p&&protocolo()?TIPOS.rota.espera():'Esperando a pílula e o protocolo carregarem...';};
+    T.falta=function(){return pilula()?TIPOS.rota.falta():'A pílula não carregou.';};
+  }else if(man&&tipo==='rota'){naoVale='A pílula não está vermelha. Nada foi enviado.';T.vale=function(){var p=pilula();return !!p&&p.cor==='vermelho';};}
+  if(aba==='R')sec.R.insertBefore(th,tb);else (aba==='A'?sec.A:sec.P).insertBefore(th,aba==='A'?null:sec.P.lastChild);bR.hidden=true;trava(true);bX.hidden=false;th.replaceChildren();
+  var k=chave(),p0=protocolo();
+  function segue(){if(!vivo||cancel)throw new Error('Envio cancelado.');if(chave()!==k||(protocolo()&&protocolo()!==p0))throw new Error('O chamado aberto mudou. Nada foi enviado.');}
   try{
     if(!forca&&enviado(tipo))throw new Error('O print '+T.rotulo+' deste chamado já foi enviado. Para repetir, clique em Refazer e enviar.');
-    if(tipo==='rota'&&T.vale()&&!pilula().aviso)abriu=await abreAviso(segue,T.vale);
+    if(tipo==='rota'&&pilula()&&pilula().cor==='vermelho'&&T.vale()&&!pilula().aviso)abriu=await abreAviso(segue,T.vale);
     if(!T.pronto()){say(T.espera());bP.hidden=tipo!=='rota';}
     var pronto=await until(function(){return !vivo||cancel||chave()!==k||!T.vale()||T.pronto();},45000);
     bP.hidden=true;segue();
@@ -453,8 +459,8 @@ async function envia(tipo,forca,man){
     var ev=function(){return qa('app-new-events-card nz-comment').length;},antes=ev();
     bX.hidden=true;up.click();enviado(tipo,true);
     say('Envio acionado. Aguardando o Yoda...');
-    if(await until(function(){return ev()>antes;},15000))say('Apareceu um novo evento no chamado. Confira o print nele.');
-    else duvida=true,say('Envio acionado, mas nenhum evento novo apareceu. Confira no chamado antes de repetir.',1);
+    if(await until(function(){return ev()>antes;},15000)){res='ok';say('Apareceu um novo evento no chamado. Confira o print nele.');}
+    else res='duvida',duvida=true,say('Envio acionado, mas nenhum evento novo apareceu. Confira no chamado antes de repetir.',1);
   }catch(e){say(e.message,1);}
   /* envio sem confirmacao: nao mexe no anexo, pode ainda estar subindo */
   finally{
@@ -462,6 +468,7 @@ async function envia(tipo,forca,man){
     /* aviso aberto pelo painel: fecha como estava */
     if(abriu&&chave()===k){var pa=pilula(),be=pa&&pa.aviso&&botCan(pa.aviso,/^entendido$/i);if(be&&be.length===1)be[0].click();}
     try{await volta(duvida);}catch(e){}rodando=false;bX.hidden=bP.hidden=true;bR.hidden=false;trava(false);}
+  return res;
 }
 function mostra(p){
   inf.hidden=false;inf.className='i '+p.cor;inf.replaceChildren(el('b','',p.t));
@@ -634,7 +641,7 @@ function sugestoes(sits){
   return itens().filter(function(b){return !/\bfwa\b/.test(nor(b.e))&&ord(b)>=0;}).sort(function(m,n){return ord(m)-ord(n);});
 }
 function botTexto(b){
-  var y=btn(b.e,async function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}if(aba!=='R'||subR!=='textos')abre('R','textos');if(await insere(b.m)){xb.replaceChildren();vigia++;if(b.x)esperaEnvio(b);etiqueta(b,/X{3,}/.test(b.m)?'Texto inserido (troque o XXXX). ':'Texto inserido. ');}});
+  var y=btn(b.e,async function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}if(aba!=='R'||subR!=='textos')abre('R','textos');if(b.x){atende(b,1);return;}if(await insere(b.m)){xb.replaceChildren();vigia++;segueFx=null;etiqueta(b,/X{3,}/.test(b.m)?'Texto inserido (troque o XXXX). ':'Texto inserido. ');}});
   y.title='Externo: '+(b.x?'Sim':'Não')+'\n\n'+b.m;if(b.x&&!/externo/i.test(b.e))y.append(el('span','ex','Externo'));return y;
 }
 /* resultado da analise: atalho na parte Analise e a mesma lista em Preencher */
@@ -817,21 +824,21 @@ async function poeTag(t,vv){
 async function etiqueta(b,pre,nome){
   if(rodando){say('Espere a etapa atual terminar.',1);return;}
   var m=mapa()[nor(b.e)];pre=pre||'';
-  if(!nome&&m===0){say(pre+'Este texto está marcado para não usar etiqueta.');trocaTag(b,'Sem etiqueta neste texto.');return;}
+  if(!nome&&m===0){say(pre+'Este texto está marcado para não usar etiqueta.');trocaTag(b,'Sem etiqueta neste texto.');solta1();return;}
   eb.replaceChildren();
   var t=nome||(m&&m.t)||b.e,x=await rodaTag(t,pre);
   if(!x)return;
   if(x.erro){var c=el('div','q'),z=el('div','r');c.append(el('b','','Etiqueta do chamado'),el('div','',b.e));z.append(btn('Tentar de novo',function(){etiqueta(b,'',nome);}));c.append(z);eb.replaceChildren(c);return;}
   if(x.r==='?'){if(m)gravaMapa(b.e,null);perguntaTag(b,x.N,pre);return;}
   if(nome)gravaMapa(b.e,{t:x.t});
-  trocaTag(b,'Etiqueta: '+x.t);
+  trocaTag(b,'Etiqueta: '+x.t);solta1();
 }
 /* abre a janela, pesquisa, conclui e fecha. Nunca derruba o painel; null: painel fechado ou outro chamado */
 async function rodaTag(t,pre){
   if(rodando){say('Espere a etapa atual terminar.',1);return null;}
   rodando=true;trava(true);
-  var k=chave(),x=null;
-  function vv(){if(!vivo)throw null;if(chave()!==k)throw new Error('O chamado aberto mudou.');}
+  var k=chave(),p0=protocolo(),x=null;
+  function vv(){if(!vivo)throw null;if(chave()!==k||(protocolo()&&protocolo()!==p0))throw new Error('O chamado aberto mudou.');}
   try{
     x=await poeTag(t,vv);
     if(x.r!=='?')say(pre+(x.r==='ja'?'A etiqueta '+x.t+' já estava no chamado.':'Etiqueta '+x.t+' adicionada.'));
@@ -864,7 +871,7 @@ function formTag(t,N){
 function perguntaTag(b,N,pre){
   var c=el('div','q'),w=el('div','r');
   function usa(n){etiqueta(b,'',n);}
-  w.append(btn('Não usar etiqueta neste texto',function(){gravaMapa(b.e,0);trocaTag(b,'Sem etiqueta neste texto.');say('Certo, este texto fica sem etiqueta.');}),btn('Agora não',function(){eb.replaceChildren();}));
+  w.append(btn('Não usar etiqueta neste texto',function(){gravaMapa(b.e,0);trocaTag(b,'Sem etiqueta neste texto.');say('Certo, este texto fica sem etiqueta.');solta1();}),btn('Agora não',function(){eb.replaceChildren();solta1();}));
   c.append(el('b','','Qual etiqueta do Yoda usar para "'+b.e+'"?'),el('div','','Escolha uma vez; o painel lembra nas próximas.'),botsTag(b.e,N,usa),campoTag('Pesquisar outro nome no Yoda',usa),w);eb.replaceChildren(c);c.scrollIntoView({block:'nearest'});
   say(pre+(N.length?'Não achei a etiqueta '+b.e+' no Yoda. ':'')+'Escolha a etiqueta.');
 }
@@ -900,7 +907,7 @@ function problema(e,L){var c=comparaP(e,L);return c[0]&&c[0].s&&c[0].p>=.75&&(!c
 async function externo(b,nome){
   if(rodando){say('Espere a etapa atual terminar.',1);return;}
   vigia++;rodando=true;trava(true);xb.replaceChildren();
-  var p0=protocolo(),parar=false,perg=null,bS=btn('Parar encaminhamento',function(){parar=true;});r.append(bS);
+  var p0=protocolo(),parar=false,perg=null,bS=btn('Parar encaminhamento',function(){parar=true;}),jaAg=false;r.append(bS);
   /* a pagina pode mudar de endereco no caminho: confere pelo protocolo */
   function vv(){if(!vivo)throw null;if(parar)throw new Error('Encaminhamento parado. Confira a janela aberta no Yoda.');var p=protocolo();if(p&&p!==p0)throw new Error('O chamado aberto mudou.');}
   function ate(f,ms){return until(function(){return !vivo||parar||f();},ms);}
@@ -922,7 +929,14 @@ async function externo(b,nome){
       if(!janAg()){
         var cE=function(){return campoDe(janEnc(),/^Encaminhar para/i);};
         if(!await ate(cE,5000))throw new Error('A janela Encaminhar chamado não abriu.');
-        vv();say('Selecionando Suporte Externo...');
+        vv();
+        if(aguarda(b)){
+          say('Marcando Aguardar chamado...');
+          var cg=chaveAg();if(!cg)throw new Error('Não achei a opção Aguardar chamado. Marque no Yoda e clique em Encaminhar de novo.');
+          if(!ligada(cg)){toca(cg);if(!await ate(function(){var c=chaveAg();return c&&ligada(c);},3000))throw new Error('O Yoda não marcou Aguardar chamado. Marque lá e clique em Encaminhar de novo.');}
+          vv();jaAg=true;agFeito=p0;
+        }
+        say('Selecionando Suporte Externo...');
         await listaSel(cE,vv);
         if(!await escolhe(cE,'Suporte Externo'))throw new Error('Não consegui selecionar Suporte Externo. Selecione no Yoda e clique de novo em Encaminhar.');
         vv();if(!janAg())await fechaSel();
@@ -938,7 +952,7 @@ async function externo(b,nome){
       }
     }
     var cP=function(){return campoDe(janAg(),/tipos de problema/i);};
-    if(!await ate(cP,10000))throw new Error('Não achei a lista de tipos de problema no Novo agendamento.');
+    if(!await ate(cP,10000))throw new Error('Não achei a lista de tipos de problema. No Novo agendamento, volte para a etapa Serviço.');
     vv();say('Comparando a etiqueta com os problemas...');
     var L=(await listaSel(cP,vv)).map(tx);
     if(!L.length)throw new Error('O Yoda não mostrou a lista de problemas.');
@@ -952,8 +966,12 @@ async function externo(b,nome){
     if(!await escolhe(cP,n,true)){await fechaSel();throw new Error('Não consegui marcar o problema '+n+'. Marque no Yoda.');}
     await fechaSel();vv();
     ultProb=n;if(nome)gravaP(b.e,nome);
-    say('Problema marcado: '+n+'. Confira e clique em Continuar no Yoda.');
-    caixaExt('Problema marcado',b.e+' = '+n,[btn('Trocar problema deste texto',function(){gravaP(b.e,'');perguntaP(b,L);})]);
+    var bc=await ate(function(){var x=botCan(janAg(),/^continuar$/i);return x.length===1&&!x[0].disabled?x[0]:null;},5000);vv();
+    if(!bc)throw new Error('Problema marcado: '+n+'. O botão Continuar não liberou; confira no Yoda.');
+    bc.click();
+    var foi=await ate(function(){return !cP();},10000);vv();
+    say(foi?'Problema: '+n+'. Agora escolha a data no Yoda.':'Cliquei em Continuar, mas a tela não mudou. Confira no Yoda.',!foi);
+    caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){gravaP(b.e,'');perguntaP(b,L);})]);
   }catch(e){if(e){say(e.message,1);if(vivo&&!/chamado aberto mudou/.test(e.message))oferece(b,'');}}
   finally{bS.remove();rodando=false;trava(false);if(perg&&vivo)perguntaP(b,perg);}
 }
@@ -966,26 +984,164 @@ function perguntaP(b,L){
   say('Escolha o tipo de problema.');
 }
 function oferece(b,d){caixaExt('Suporte Externo: '+b.e,d,[btn('Encaminhar',function(){externo(b);},'m'),btn('Não encaminhar',function(){vigia++;xb.replaceChildren();})]);}
-/* o registro tem de ser enviado antes de encaminhar: espera ele aparecer nos eventos */
-async function esperaEnvio(b){
-  var v=vigia,k=chave(),alvoT=nor(b.m).slice(0,60);
-  function vezes(){return nor(tx(q('app-new-events-card'))).split(alvoT).length;}
-  function vazia(){var m=q('app-new-events-card .card-footer textarea');return !!m&&!m.value.trim();}
-  var n0=vezes();
-  oferece(b,'Revise e envie o registro. Depois disso, o encaminhamento abre sozinho.');
-  while(vivo&&v===vigia&&chave()===k){
-    await wait(1000);
-    if(!rodando&&v===vigia&&vazia()&&vezes()>n0){if(vivo&&chave()===k)externo(b);return;}
-  }
-  if(vivo&&v===vigia)xb.replaceChildren();
+/* ---- Aguardar chamado: marcado sozinho quando o chamado fala em valor ---- */
+var agMan=null;
+function dinheiro(t){
+  t=String(t).replace(/\bsem (?:nenhum )?(?:valor|custo)(?:es)?\b/gi,' ').replace(/R\$\s*0+(?:[.,]0+)?(?![\d.,]*\d)/g,' ');
+  var m=t.match(/(?:R\$\s*\d[\d.,]*\d|R\$\s*\d|\d+(?:[.,]\d{1,2})?\s*(?:reais|real)\b)/i)||t.match(/[^\s]*\breais\b/i)||t.match(/\bvalor(?:es)?\b/i)||t.match(/\b(?:em\s+)?(?:at[eé]\s+)?\d{1,2}\s?x\b(?!\s*\d)/i)||t.match(/\bparcel\w+/i)||t.match(/\b\d{1,2}\s+vezes\s+(?:de|sem juros|no cart)/i);
+  return m?m[0].trim():'';
 }
-/* encaminhar sem inserir texto */
+function achaValor(b){
+  var o=b?dinheiro(b.e+' . '+b.m):'';
+  if(o)return o;
+  noChamado().some(function(t){return !!(o=dinheiro(t));});if(o)return o;
+  qa('app-new-events-card .message-ballon,app-new-events-card nz-comment').some(function(e){return !!(o=dinheiro(tx(e)));});
+  return o;
+}
+var agB=null,agP='',agFeito='';
+/* a marca feita a mao vale so neste chamado; um valor que aparece depois marca de novo */
+function aguarda(b){
+  var v=achaValor(b||agB);
+  if(agMan&&agMan.p===protocolo()&&(agMan.v||agMan.f===v))return agMan.v;
+  return !!v;
+}
+function pintaAg(){
+  var i=q('input',ag),v=achaValor(agB);
+  if(!i){i=el('input');i.type='checkbox';i.onchange=function(){agMan={p:protocolo(),v:i.checked,f:achaValor(agB)};pintaAg();};ag.append(i,D.createTextNode('Aguardar chamado'),el('small'));}
+  i.checked=aguarda();q('small',ag).textContent=v?(i.checked?'Marcado porque achei "':'Achei "')+v+'" no chamado.':'';
+}
+function chaveAg(){
+  var w=janEnc(),l=w&&folhas(w).filter(function(x){return /^Aguardar chamado/i.test(tx(x));})[0];
+  return l?qa('.ant-switch,.ion-switch,[role=switch],input[type=checkbox]',w).filter(function(x){return visivel(x)&&(l.compareDocumentPosition(x)&4);})[0]||null:null;
+}
+function ligada(e){return e.checked===true||e.getAttribute('aria-checked')==='true'||/(^|\s)(ant-switch-checked|ion-switch--active)(\s|$)/.test(e.className);}
+/* ---- atendimento externo completo: registro > print > etiqueta > encaminhar ---- */
+var LI='yoassist-prints',segueFx=null,PRT={rota:'Pílula',hk:'Hakuna',ambos:'Pílula e hakuna',nenhum:'Sem print'};
+function solta1(){var g=segueFx;segueFx=null;if(g)g();}
+function mapaI(){try{return JSON.parse(localStorage.getItem(LI))||{};}catch(e){return {};}}
+function gravaI(e,v){var m=mapaI();m[nor(e)]=v;try{localStorage.setItem(LI,JSON.stringify(m));}catch(x){}}
+/* fibra, LOS e PON piscando: pilula. Sinal e gerencia: hakuna. PON apagada (energia), 5G e servicos: nenhum. A pessoa pode trocar */
+function printPadrao(e){
+  var t=nor(e);
+  if(/\bfwa\b|\b5g\b/.test(t))return 'nenhum';
+  if(/^(suspeita de )?los\b|^pon piscando|^fibra rompida/.test(t))return 'rota';
+  if(/^(fibra (baixa|ressecada)|sinal irregular|sem gerencia|sem acesso|lentidao|quedas)/.test(t))return 'hk';
+  return 'nenhum';
+}
+function printDe(e){
+  var v=mapaI()[nor(e)];if(PRT[v])return v;
+  var d=printPadrao(e),p=pilula();
+  /* rompimento individual sempre leva a pilula */
+  return p&&tipoPilula(p)==='individual'&&d!=='rota'?(d==='hk'?'ambos':'rota'):d;
+}
+function vezesEv(t){return nor(tx(q('app-new-events-card'))).split(nor(t).slice(0,60)).length;}
+function caixaMsg(){return q('app-new-events-card .card-footer textarea');}
+/* conta 5 s e envia o registro. 'ok', 'editar' (a pessoa vai enviar), 'duvida' ou '' */
+async function enviaTexto(m0){
+  if(rodando)return '';
+  rodando=true;cancel=false;trava(true);bX.hidden=false;
+  var k=chave(),p0=protocolo(),ed=false,res='',bE=btn('Editar antes',function(){ed=true;});r.append(bE);
+  function segue(){if(!vivo)throw null;if(cancel)throw new Error('Envio cancelado. O texto ficou na mensagem.');if(chave()!==k||(protocolo()&&protocolo()!==p0))throw new Error('O chamado aberto mudou. Nada foi enviado.');}
+  try{
+    for(var n=50;n>0;n--){
+      segue();var m=caixaMsg();if(!m)throw new Error('A caixa de mensagem sumiu. Nada foi enviado.');
+      if(ed||m.value!==m0)return 'editar';
+      say('Enviando o registro em '+Math.ceil(n/10)+'...');await wait(100);
+    }
+    segue();if(ed||caixaMsg().value!==m0)return 'editar';
+    var b=await until(function(){var x=q('app-new-events-card #send_button');return x&&!x.disabled?x:null;},3000);segue();
+    if(!b)throw new Error('O Yoda não liberou o botão de enviar mensagem. O texto ficou na caixa.');
+    var n0=vezesEv(m0),av=avisos(),er='';bX.hidden=bE.hidden=true;b.click();say('Enviando o registro...');
+    var foi=await until(function(){
+      var a=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x)&&avisoRuim(x);})[0];if(a){er=tx(a);return true;}
+      return !vivo||chave()!==k||vezesEv(m0)>n0;},20000);
+    if(!vivo)throw null;
+    if(er)throw new Error('O Yoda retornou: '+er);
+    if(chave()!==k)throw new Error('O chamado aberto mudou logo após o envio.');
+    if(foi){res='ok';say('Registro enviado.');}
+    else{res='duvida';say('Cliquei em enviar, mas o registro não apareceu nos eventos.',1);}
+  }catch(e){if(e)say(e.message,1);}
+  finally{bE.remove();bX.hidden=true;rodando=false;trava(false);}
+  return res;
+}
+function passos(b,at,d,bts){
+  var pr=printDe(b.e),c=caixaExt('Atendimento externo: '+b.e,d||'',bts||[]),o=el('ol');
+  ['Enviar o registro',pr==='nenhum'?'Sem print':'Enviar o print: '+PRT[pr].toLowerCase(),'Adicionar a etiqueta','Encaminhar para Suporte Externo'].forEach(function(t,i){var l=el('li',i+1<at?'ok':i+1===at?'ag2':'',t);o.append(l);});
+  c.insertBefore(o,c.lastChild);return c;
+}
+/* passo: 1 registro, 2 print, 3 etiqueta, 4 encaminhar. Qualquer falha para e deixa escolher */
+async function atende(b,passo,livre){
+  if(rodando){say('Espere a etapa atual terminar.',1);return;}
+  var v=++vigia,p0=protocolo(),kt='txt-'+nor(b.e);agB=b;segueFx=null;pintaAg();
+  function vale(){return vivo&&v===vigia&&protocolo()===p0;}
+  function de(n){return function(){atende(b,n,true);};}
+  function para(n,d,bts){passos(b,n,d,bts.concat([btn('Parar aqui',function(){vigia++;segueFx=null;xb.replaceChildren();})]));}
+  if(!p0){say('O protocolo do chamado não carregou.',1);return;}
+  var pl=pilula();
+  if(!livre&&pl&&tipoPilula(pl)==='fibra'){
+    say('Rota inoperante. Nada foi enviado.',1);
+    para(passo,'A pílula mostra rompimento na fibra: o chamado não deve ir para o suporte externo.',[btn('Continuar mesmo assim',de(passo))]);return;
+  }
+  if(passo<=1&&!enviado(kt)){
+    passos(b,1);
+    var m=caixaMsg(),rasc=!!(m&&m.value.trim());
+    if(!await insere(b.m)){if(vale())para(1,'O registro não foi inserido.',[btn('Tentar de novo',de(1))]);return;}
+    if(!vale())return;
+    var edita=rasc||/X{3,}/.test(b.m),x=edita?'editar':await enviaTexto(caixaMsg().value);
+    if(!vale())return;
+    if(x==='editar'){
+      say(edita&&!rasc?'Troque o XXXX e envie. Eu sigo depois.':'Revise e envie o registro. Eu sigo depois.');
+      para(1,rasc?'Já havia um texto na mensagem, então não enviei sozinho.':'Assim que você enviar, eu continuo.',[]);
+      esperaEnvio(b,v,kt);return;
+    }
+    if(x!=='ok'){
+      para(1,x?'Confira nos eventos se o registro entrou.':'O registro não foi enviado.',[btn('O registro foi enviado, continuar',function(){enviado(kt,true);atende(b,2,true);})]);
+      if(!x)esperaEnvio(b,v,kt);return;
+    }
+    enviado(kt,true);
+  }
+  if(passo<=2){
+    var pr=printDe(b.e),L=pr==='ambos'?['rota','hk']:pr==='nenhum'?[]:[pr];
+    for(var i=0;i<L.length;i++){
+      passos(b,2);
+      if(enviado(L[i]))continue;
+      var z=await envia(L[i],false,'livre');if(!vale())return;
+      if(z!=='ok'){
+        para(2,z?'Confira nos eventos se o print entrou.':'Print '+TIPOS[L[i]].rotulo+' não enviado.',(z?[]:[btn('Tentar o print de novo',de(2))]).concat([btn(z?'Continuar':'Continuar sem print',de(3))]));return;
+      }
+    }
+  }
+  if(passo<=3){
+    passos(b,3);var fez=false;
+    segueFx=function(){fez=true;};
+    await etiqueta(b,'');if(!vale())return;
+    if(!fez){segueFx=function(){if(vale())atende(b,4,true);};para(3,'Falta a etiqueta. Depois dela eu continuo.',[btn('Continuar sem etiqueta',de(4))]);return;}
+    segueFx=null;eb.replaceChildren();
+  }
+  passos(b,4);
+  await externo(b);
+}
+/* a pessoa vai enviar: segue quando o texto sair da caixa e aparecer nos eventos */
+async function esperaEnvio(b,v,kt){
+  var k=chave(),u='',n0=0;
+  while(vivo&&v===vigia&&chave()===k){
+    var m=caixaMsg(),t=m?m.value.trim():'';
+    if(t){if(t!==u){u=t;n0=vezesEv(u);}}
+    else if(u&&m&&!rodando&&vezesEv(u)>n0){enviado(kt,true);atende(b,2,true);return;}
+    await wait(300);
+  }
+}
+/* mesmo fluxo a partir da lista; ou so o encaminhamento */
 function formExt(){
   subRe('externo');
-  var c=el('div','q'),s=el('select'),l=el('label','','Etiqueta do atendimento'),z=el('div','r'),L=itens().filter(function(x){return x.x;}).sort(function(m,n){return m.e.localeCompare(n.e,'pt-BR');});
+  var c=el('div','q'),s=el('select'),l=el('label','','Etiqueta do atendimento'),lp=el('label','','Print'),sp=el('select'),z=el('div','r'),L=itens().filter(function(x){return x.x;}).sort(function(m,n){return m.e.localeCompare(n.e,'pt-BR');});
   s.append(new Option('Escolher...',''));L.forEach(function(x,i){s.append(new Option(x.e,i));});l.append(s);
-  z.append(btn('Encaminhar',function(){if(s.value==='')say('Escolha a etiqueta.',1);else externo(L[s.value]);},'m'));
-  c.append(el('b','','Encaminhar para Suporte Externo'),el('div','','Envie o registro antes. O painel para no tipo de problema; a data fica com você.'),l,z);tb.replaceChildren(c);
+  Object.keys(PRT).forEach(function(k){sp.append(new Option(PRT[k],k));});lp.append(sp);lp.hidden=true;
+  s.onchange=function(){agB=L[s.value]||null;lp.hidden=!agB;if(agB)sp.value=printDe(agB.e);pintaAg();};
+  sp.onchange=function(){gravaI(agB.e,sp.value);say('Print deste texto: '+PRT[sp.value]+'.');};
+  function com(f){return function(){if(s.value==='')say('Escolha a etiqueta.',1);else f(L[s.value]);};}
+  z.append(btn('Iniciar atendimento',com(function(b){atende(b,1);}),'m'),btn('Só encaminhar',com(function(b){agB=b;externo(b);})));
+  c.append(el('b','','Atendimento externo'),el('div','','Envia o registro e o print, põe a etiqueta e abre o agendamento. A data fica com você.'),l,lp,z);tb.replaceChildren(c);
 }
 /* cadastro manual: etiqueta, externo e mensagem */
 function formTexto(ed){
@@ -1695,4 +1851,5 @@ async function coletar(){
 say('Escolha o que fazer.');
 abre((function(){try{var x=localStorage.getItem(LA);return sec[x]?x:'A';}catch(e){return 'A';}})());
 buscaBase();
+(async function(){while(vivo){await wait(2000);if(vivo&&aba==='R'&&!ag.hidden&&!p.classList.contains('min')){if(agP!==protocolo()){agP=protocolo();agB=null;}pintaAg();}}})();
 })();

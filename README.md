@@ -56,9 +56,16 @@ Ao clicar em um texto, o painel insere a mensagem (sem enviar) e adiciona a etiq
 - Erro na etiqueta não desfaz o texto nem para o painel: mostra o motivo e "Tentar de novo".
 
 ## Atendimento externo
-Vale para textos marcados como externo. Depois que o registro é enviado (ou no botão Encaminhar): Enviar > Encaminhar para > Suporte Externo > Novo agendamento, e marca o tipo de problema.
-- Compara a etiqueta com a lista sem contar "Externo" e o que está entre parênteses. Se não houver um problema claramente equivalente, pergunta uma vez e lembra (`yoassist-problemas`).
-- Para no tipo de problema. Continuar, data e revisão ficam com a pessoa.
+Clicar em um texto marcado como externo (ou Preencher > Externo > Iniciar atendimento) faz tudo, com ou sem análise antes:
+1. Insere e envia o registro (5 s para cancelar ou editar). Não envia sozinho se já havia um rascunho ou se o texto tem XXXX: espera a pessoa enviar e segue.
+2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para trocar em Preencher > Externo (`yoassist-prints`).
+3. Adiciona a etiqueta.
+4. Enviar > Aguardar chamado (se marcado) > Suporte Externo > Novo agendamento > tipo de problema > Continuar. A data fica com a pessoa.
+
+- O que já foi enviado neste chamado não se repete. Qualquer falha para o fluxo e mostra as opções.
+- Pílula com rompimento na fibra: para antes de enviar e pergunta.
+- Problema: compara a etiqueta com a lista sem contar "Externo" e o que está entre parênteses. Sem equivalente claro, pergunta uma vez e lembra (`yoassist-problemas`).
+- Aguardar chamado: marcado sozinho quando o texto, as etiquetas ou os eventos do chamado falam em valor (valor, 20 reais, R$ 20, em 3x, parcelado). R$ 0,00 e "sem valor" não contam. Pode ser mudado à mão.
 
 ## Coletar tela
 Copia a estrutura das janelas abertas com os dados pessoais mascarados, para programar os próximos passos.
