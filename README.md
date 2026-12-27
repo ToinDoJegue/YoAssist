@@ -17,7 +17,10 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
    - Com sinal: segue para a gerência.
    - Nenhuma consulta mostrou sinal (menos na falha de energia): confere a última resposta do roteador. Se a gerência está OK e respondeu há até 15 min (`RECENTE`), é provável bug visual: fecha as janelas, recarrega o card e consulta de novo a cada 3 s (`PAUSA`), até 10 vezes (`REV`).
 3. **Gerência** (Informações Roteador > Verificar gerência > Testes de roteadores)
-   - Status do Roteador com falha: mostra o MAC e as opções.
+   - Status do Roteador com falha: abre Configurações da rede > Dispositivos conectados e procura o MAC do roteador.
+     - Uma vez, na LAN 1: oferece o procedimento.
+     - Não aparece, repetido ou em outra LAN: mostra o que achou e a orientação, sem oferecer reinício.
+     - Não deu para ler: pede para conferir no Yoda.
    - Só Configuração, Versão de firmware ou IP com falha: mostra o item.
    - Tudo OK: orienta a otimizar o canal.
    - A "Checagem de gerencia do CPE" do hakuna não é usada: dá falso alerta.
@@ -42,9 +45,6 @@ Ao clicar em um texto, o painel insere a mensagem (sem enviar) e adiciona a etiq
 - As categorias e etiquetas são lidas do próprio Yoda na primeira vez e guardadas no navegador (`yoassist-etiquetas`). Se um nome sumir, a lista é lida de novo.
 - Nome igual (sem contar acento, maiúscula, gênero e plural) em uma só categoria: adiciona direto. Senão, pergunta uma vez e lembra (`yoassist-etiquetas-mapa`).
 - Erro na etiqueta não desfaz o texto nem para o painel: mostra o motivo e "Tentar de novo".
-
-## Ainda manual
-Ler dispositivos conectados.
 
 ## Coletar tela
 Copia a estrutura das janelas abertas com os dados pessoais mascarados, para programar os próximos passos.

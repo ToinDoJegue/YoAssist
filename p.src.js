@@ -514,6 +514,10 @@ async function analisa(){
       }else if(passo==='testar'){
         say('3/3 Verificando a gerência do roteador...');
         var g=await gerencia(k);passo=g.passo==='conferir'?'roteador':g.passo;mac=g.mac;g.itens.forEach(item);
+        if(passo==='gerencia'){
+          say('3/3 Procurando o roteador nos dispositivos conectados...');
+          var dv=await dispositivos(k,mac);dv.itens.forEach(item);passo=dv.passo;
+        }
       }
       say('Análise concluída.');
       opcoes(passo,mac,k,dg.olt?['olt']:[],dg.irregular);
@@ -924,6 +928,76 @@ function conclui(dg,o){
   add(sem?'atencao':'erro',!N?'Único cliente na caixa':sem?'Mais '+sem+(sem===1?' cliente sem sinal':' clientes sem sinal')+' na caixa':'Só este cliente está sem sinal',res+(sem?' Pode ser um problema na caixa.':''));
   return fim('los');
 }
+/* ---- Configuracoes da rede > Dispositivos conectados: acha o MAC do roteador e a porta ---- */
+var REMAC=/\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b|\b[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}\b|\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{12}\b/gi,colDis='';
+function limpaMac(t){return (t.replace(/[^0-9a-f]/gi,'').toUpperCase().match(/../g)||[]).join(':');}
+function macs(t){return (t.match(REMAC)||[]).map(limpaMac);}
+/* numero da porta LAN; '' se nao houver ou se houver mais de uma no texto */
+function porta(t){var o=[],m,re=/\b(?:lan|eth(?:ernet)?|porta(?:\s*lan)?)\s*[-_:#]?\s*0?([1-8])(?![\d.:])/gi;while((m=re.exec(t)))if(o.indexOf(m[1])<0)o.push(m[1]);return o.length===1?o[0]:'';}
+function lePecas(e){
+  var o=[];
+  /* tabela: usa os titulos das colunas */
+  qa('tbody tr',e).forEach(function(l){
+    var c=qa('td',l).map(tx),m=macs(c.join(' | '));if(!m.length)return;
+    var tb1=l.closest('table'),h=qa('th',tb1).length?qa('th',tb1):qa('th',e);h=h.map(function(x){return nor(tx(x));});
+    var i=h.length===c.length?h.findIndex(function(x){return /\b(porta|interface|lan|conexao|conectado)\b/.test(x);}):-1,p=i>=0&&/^\d$/.test(c[i])?c[i]:porta(i>=0?c[i]:c.join(' | '));
+    o.push({m:m[0],p:p,w:!p&&/wi-?fi|wlan|ssid|2[.,]4|5[.,]?8?\s*ghz/i.test(c.join(' '))});
+  });
+  if(o.length)return o;
+  /* lista ou cartoes: o maior bloco que ainda tem um MAC so */
+  qa('*',e).filter(function(x){return !x.children.length&&macs(tx(x)).length===1&&visivel(x);}).forEach(function(x){
+    var b=x;while(b!==e&&b.parentElement&&b.parentElement!==e&&macs(b.parentElement.innerText||'').length===1)b=b.parentElement;
+    var t=(b.innerText||'').replace(/\s+/g,' ');o.push({m:macs(tx(x))[0],p:porta(t),w:/wi-?fi|wlan/i.test(t)});
+  });
+  return o;
+}
+async function dispositivos(k,mac){
+  var its=[],b;
+  function add(st,t,d){its.push({st:st,t:t,d:d||''});}
+  function sai(p){return {passo:p,itens:its};}
+  function v2(){if(!vivo)throw null;if(chave()!==k)throw new Error('O chamado aberto mudou. Inicie a análise de novo.');}
+  function falhou(d){if(jSin)colDis=coleta().t;add('atencao','Dispositivos conectados não verificados',d);return sai('ger_manual');}
+  if(!mac)return falhou('Não achei o MAC do roteador em Informações Roteador.');
+  try{b=await botao('Dispositivos conectados',k,'rede');}catch(e){v2();return falhou(e.message);}
+  v2();
+  var antes=janelas(),av=avisos(),cb=q('.fiber-card__body'),t0=cb?tx(cb):'',ant=null,desde=Date.now(),onde=null,er='';
+  b.click();
+  var ok=await until(function(){
+    if(!vivo||chave()!==k)return true;
+    var n=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x)&&avisoRuim(x);})[0];if(n){er=tx(n);return true;}
+    onde=janelas().filter(function(x){return antes.indexOf(x)<0;}).filter(function(x,i,a){return !a.some(function(y){return y!==x&&y.contains(x);});})[0]||null;
+    if(onde)jSin=onde;
+    else{var c=q('.fiber-card__body');if(c&&tx(c)!==t0&&macs(tx(c)).length)onde=c;}
+    if(!onde||qa('.ant-spin-spinning,.anticon-loading,[class*=skeleton]',onde).some(visivel)){ant=null;return false;}
+    var t=onde.innerText;if(t!==ant){ant=t;desde=Date.now();}
+    /* com MAC na tela decide logo; vazia, espera mais para nao confundir com carregando */
+    return Date.now()-desde>=(macs(t).length?1500:/nenhum|n[aã]o h[aá]|sem dispositivo/i.test(t)?3000:8000);},45000);
+  v2();
+  if(er){await fechaSin();return falhou('O Yoda retornou: '+er);}
+  if(!onde)return falhou('A tela de dispositivos conectados não abriu.');
+  if(!ok){var f0=falhou('A tela não terminou de carregar.');await fechaSin();return f0;}
+  var L=lePecas(onde),pg;
+  /* tabela com mais de uma pagina */
+  for(var g=0;g<20&&(pg=q('.ant-pagination-next:not(.ant-pagination-disabled)',onde));g++){
+    var a0=tx(onde);(q('a,button',pg)||pg).click();
+    if(!await until(function(){return tx(onde)!==a0;},3000))break;
+    v2();L=L.concat(lePecas(onde));
+  }
+  var eu=L.filter(function(x){return x.m===mac;}),vazia=!L.length&&/nenhum|n[aã]o h[aá]|sem dispositivo/i.test(onde.innerText||'');
+  if((!L.length&&!vazia)||(eu.length===1&&!eu[0].p))colDis=coleta().t;
+  await fechaSin();v2();
+  function lugar(x){return x.p?'LAN '+x.p:x.w?'Wi-Fi':'porta não informada';}
+  var lista=L.length?'Encontrados ('+L.length+'): '+L.slice(0,8).map(function(x){return x.m+' em '+lugar(x);}).join('; ')+(L.length>8?'; e mais '+(L.length-8):'')+'.':'';
+  if(!L.length&&!vazia){add('atencao','Dispositivos conectados não verificados','A tela abriu, mas não reconheci nenhum MAC.');return sai('ger_manual');}
+  if(eu.length>1){add('erro','MAC do roteador repetido '+eu.length+' vezes',mac+' aparece em '+eu.map(lugar).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+'.');return sai('ger_varios');}
+  if(eu.length&&eu[0].p==='1'){add('ok','Roteador conectado na LAN 1 da ONU','MAC '+mac+'.');return sai('ger_ok');}
+  if(eu.length&&eu[0].p){add('erro','Roteador na LAN '+eu[0].p+' da ONU, e não na LAN 1','MAC '+mac+'.');return sai('ger_porta');}
+  if(eu.length){add('atencao','Roteador encontrado, mas sem a porta','MAC '+mac+' aparece como '+lugar(eu[0])+'.');return sai('ger_manual');}
+  /* a porta WAN costuma ter MAC vizinho ao da etiqueta: avisa, sem dar como certo */
+  var viz=L.filter(function(x){return x.m.slice(0,14)===mac.slice(0,14)&&Math.abs(parseInt(x.m.slice(15),16)-parseInt(mac.slice(15),16))<=8;})[0];
+  add('erro','Roteador não aparece nos dispositivos conectados',(L.length?'O MAC '+mac+' não está na lista. ':'Nenhum dispositivo conectado na ONU. ')+(viz?'Há um MAC quase igual, '+viz.m+' em '+lugar(viz)+', que pode ser do mesmo roteador. ':'')+lista);
+  return sai(viz?'ger_manual':'ger_sem');
+}
 /* minutos entre a ultima resposta (dd/mm/aaaa hh:mm) e o relogio do computador */
 function minutos(t){
   var m=(t||'').match(/(\d{2})\/(\d{2})\/(\d{4}),? (\d{2}):(\d{2})/);if(!m)return null;
@@ -1019,15 +1093,17 @@ function opcoes(passo,mac,k,extra,irregular){
   var at=null;function nova(){if(at)at.remove();at=caixa.apply(null,arguments);}
   function volta(){return btn('Voltar',function(){if(!rodando)menu();});}
   function menu(){
-    tx1(passo==='gerencia'?['gerencia']:irregular?['irregular']:passo==='todos'?['rota']:passo==='conferir'?['semsinal']:passo==='bug'?['normal']:/^(energia|los|normal|roteador)$/.test(passo)?[passo]:[]);
-    if(passo==='gerencia'){
-      nova('O que aparece nos dispositivos conectados?','Procure o MAC '+(mac||'do roteador')+' nos dispositivos conectados na ONU.',null,[
-        btn('MAC certo na LAN 1',function(){
-          nova('Procedimento: reiniciar e ativar','O cliente fica sem internet por alguns minutos.',
-            ['Reiniciar a ONU','Esperar 2 minutos','Ativar a ONU','Ativar o roteador'],
-            [btn('Iniciar procedimento',function(){procede(k);},'m'),volta()]);}),
-        btn('MAC não aparece',function(){nova('Roteador não encontrado','Verifique com o cliente se o roteador está ligado e com o cabo da ONU conectado. Depois, inicie a análise de novo.',null,[volta()]);}),
-        btn('Vários com o mesmo MAC',function(){tx1(['cabo']);nova('Possível cabo na porta errada','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN.',null,[volta()]);})]);
+    tx1(/^ger/.test(passo)?[passo==='ger_varios'?'cabo':'gerencia']:irregular?['irregular']:passo==='todos'?['rota']:passo==='conferir'?['semsinal']:passo==='bug'?['normal']:/^(energia|los|normal|roteador)$/.test(passo)?[passo]:[]);
+    function reinicia(v){
+      nova('Procedimento: reiniciar e ativar','O cliente fica sem internet por alguns minutos.',
+        ['Reiniciar a ONU','Esperar 2 minutos','Ativar a ONU','Ativar o roteador'],
+        [btn('Iniciar procedimento',function(){procede(k);},'m')].concat(v?[volta()]:[]));}
+    if(passo==='ger_ok')reinicia();
+    else if(passo==='ger_sem')nova('O que fazer','Verifique com o cliente se o roteador está ligado e com o cabo da ONU conectado. Depois, inicie a análise de novo.');
+    else if(passo==='ger_varios')nova('O que fazer','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN e inicie a análise de novo.');
+    else if(passo==='ger_porta')nova('O que fazer','Peça ao cliente para passar o cabo para a LAN 1 da ONU e inicie a análise de novo.');
+    else if(passo==='ger_manual'){
+      nova('Confira no Yoda','Em Configurações da rede, Dispositivos conectados, veja se o MAC '+(mac||'do roteador')+' está na LAN 1.',null,[btn('Está na LAN 1',function(){reinicia(true);})]);
     }else if(passo==='normal'){
       nova('Procedimento: otimizar canal','Para lentidão ou quedas. O Wi-Fi do cliente pode cair por alguns instantes.',
         ['Otimizar canal pelo Yoda','Se der erro, trocar manualmente: 2.4 GHz para 1, 6 ou 11 (modo BGN) e 5.8 GHz (modo AC), sempre no canal mais distante do atual, e salvar'],
@@ -1315,7 +1391,7 @@ async function procede(k){
 }
 async function coletar(){
   var c;
-  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(catalogo())c.t+='\n## ETIQUETAS DO YODA\n'+catalogo().map(function(g){return g.c+': '+g.t.join(' | ');}).join('\n');if(colCan)c.t+='\n## OTIMIZAR CANAL COM ERRO\n'+colCan;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
+  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(catalogo())c.t+='\n## ETIQUETAS DO YODA\n'+catalogo().map(function(g){return g.c+': '+g.t.join(' | ');}).join('\n');if(colDis)c.t+='\n## DISPOSITIVOS CONECTADOS\n'+colDis;if(colCan)c.t+='\n## OTIMIZAR CANAL COM ERRO\n'+colCan;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
   try{await navigator.clipboard.writeText(c.t);say('Tela copiada ('+c.t.length+' caracteres)'+(c.jan?'.':', mas não achei nenhuma janela aberta.')+' Confira se não sobrou dado de cliente antes de enviar.');}
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
