@@ -32,7 +32,7 @@ Só roda depois do clique no painel.
 - Troca manual: Editar, 2.4 GHz em BGN no canal 1, 6 ou 11 mais distante do atual, 5.8 GHz em AC no canal mais distante entre 36 a 48 e 149 a 161, e Salvar. Antes de salvar, confere os valores na tela; se algo não bater, cancela a edição e nada é salvo.
 
 ## Textos de registro
-- **Base**: igual para todos, instalada no navegador por um favorito separado (YoAssist Base), distribuído só internamente. Não coloque os textos neste repositório.
+- **Base**: igual para todos, em `base.bin`, criptografada (AES-GCM). O painel baixa, abre com a chave que vem no favorito e guarda no navegador. A chave e os textos legíveis nunca entram neste repositório.
 - **Meus textos**: cadastro manual de etiqueta, externo (sim/não) e mensagem. Vale no lugar do texto da base com a mesma etiqueta e não é apagado quando a base é atualizada.
 - Cada item guarda `e` (etiqueta), `x` (externo, true/false) e `m` (mensagem), em `yoassist-base` e `yoassist-meus`.
 - Depois da análise, o painel sugere os textos da situação. O clique insere na mensagem do chamado e não envia.

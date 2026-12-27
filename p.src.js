@@ -8,7 +8,7 @@
    3. Mostra o problema, as opcoes e o botao "Iniciar procedimento".
    Reiniciar e Ativar ONU so rodam depois desse clique. */
 (function(){
-var ID='yd-print',D=document,old=D.getElementById(ID);
+var CS=document.currentScript,ID='yd-print',D=document,old=D.getElementById(ID);
 if(old){old.dispatchEvent(new Event('yd-close'));return;}
 function q(s,r){return (r||D).querySelector(s);}
 function qa(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));}
@@ -358,7 +358,7 @@ function solta(){if(tam===null)return;var b=p.getBoundingClientRect();if(tam!==b
 addEventListener('pointerup',solta,true);addEventListener('mouseup',solta,true);
 function janela(){if(host.style.left){var b=p.getBoundingClientRect();poe(b.left,b.top);}}
 addEventListener('resize',janela);
-function fechar(){vivo=false;removeEventListener('yoassist-base',baseNova);removeEventListener('pointerup',solta,true);removeEventListener('mouseup',solta,true);removeEventListener('resize',janela);host.remove();}
+function fechar(){vivo=false;removeEventListener('pointerup',solta,true);removeEventListener('mouseup',solta,true);removeEventListener('resize',janela);host.remove();}
 host.addEventListener('yd-close',fechar);
 
 function chave(){return location.pathname+'|'+D.title;}
@@ -523,7 +523,7 @@ async function analisa(){
   if(print&&vivo)envia('rota');
 }
 /* ---- textos de registro ---- */
-/* base: instalada pelo favorito "YoAssist Base", igual para todos. meus: cadastrados a mao. Tudo so neste navegador.
+/* base: igual para todos, vem de base.bin (criptografada; a chave esta so no favorito) e fica guardada neste navegador. meus: cadastrados a mao. Tudo so neste navegador.
    item: {e:etiqueta, x:externo (true/false), m:mensagem} */
 var LB='yoassist-base',LM='yoassist-meus';
 /* situacao -> etiquetas (sem acento, minusculo) */
@@ -557,7 +557,7 @@ function textos(sits){
   v.setAttribute('viewBox','0 0 16 16');v.setAttribute('aria-hidden','true');d.setAttribute('d','M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2m3.6 8.6L14 14');v.append(d);
   i.type='search';i.placeholder='Pesquisar etiqueta ou mensagem';i.setAttribute('aria-label','Pesquisar etiqueta ou mensagem');i.oninput=mostraT;
   bu.append(v,i);
-  if(!base().length)c.append(el('div','av','A base de textos não está neste navegador. Clique uma vez no favorito YoAssist Base.'));
+  if(!base().length||erroBase)c.append(el('div','av',erroBase||(CS&&CS.dataset.k?'Carregando a base de textos...':'Este favorito não traz a base de textos. Use o favorito atualizado.')));
   o.append(el('summary','','Todas as etiquetas ('+x.length+')'),ol);x.slice().sort(function(m,n){return m.e.localeCompare(n.e,'pt-BR');}).forEach(function(b){ol.append(bot(b));});
   z.append(btn('Adicionar texto',function(){formTexto(sits,null);}));
   if(meus().length)z.append(btn('Meus textos ('+meus().length+')',function(){listaMeus(sits);}));
@@ -594,9 +594,24 @@ function listaMeus(sits){
   });
   var w=el('div','r');w.append(btn('Adicionar texto',function(){formTexto(sits,null);}),btn('Voltar',function(){textos(sits);}));c.append(w);
 }
-/* o favorito da base avisa quando termina */
-function baseNova(){if(tb.firstChild)textos(ultSit);say('Base de textos instalada: '+base().length+' etiquetas.');}
-addEventListener('yoassist-base',baseNova);
+/* baixa a base da mesma versao do painel, abre com a chave do favorito e guarda. So repete quando a versao muda */
+var LV='yoassist-base-versao',erroBase='';
+async function buscaBase(){
+  var k=CS&&CS.dataset.k,u=CS&&CS.src.split('?')[0].replace(/[^/]*$/,'base.bin');
+  if(!k)return;
+  try{if(localStorage.getItem(LV)===u&&base().length)return;}catch(e){}
+  try{
+    var r=await fetch(u);if(!r.ok)throw new Error('download');
+    var b=new Uint8Array(await r.arrayBuffer()),c=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),function(x){return x.charCodeAt(0);});
+    c=await crypto.subtle.importKey('raw',c,'AES-GCM',false,['decrypt']);
+    c=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},c,b.subarray(12));
+    var t=await new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    if(!bom(JSON.parse(t).itens).length)throw new Error('vazia');
+    localStorage.setItem(LB,t);localStorage.setItem(LV,u);
+  }catch(e){erroBase=e.name==='OperationError'||e.name==='DataError'||e.name==='InvalidCharacterError'?'A chave deste favorito não abre a base de textos. Peça o favorito atualizado.':'Não consegui baixar a base de textos. Feche e abra o painel para tentar de novo.';}
+  /* mostra o que chegou, sem mexer em um cadastro aberto */
+  if(vivo&&tb.firstChild&&!q('fieldset',tb))textos(ultSit);
+}
 /* coloca o texto na caixa de mensagem; nao envia */
 async function insere(t){
   if(rodando){say('Espere a etapa atual terminar para inserir o texto.',1);return;}
@@ -1147,4 +1162,5 @@ async function coletar(){
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
 say('Clique em Iniciar análise.');
+buscaBase();
 })();
