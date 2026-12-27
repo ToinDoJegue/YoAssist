@@ -2,6 +2,15 @@
 
 Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e o tamanho ficam salvos no navegador.
 
+
+## Partes do painel
+
+- **Análise**: Completa (faz tudo), Por etapa (hakuna, sinal, splitter, gerência ou dispositivos conectados) e Procedimentos (reiniciar e ativar, otimizar canal).
+- **Preencher**: Textos (pesquisa e insere na mensagem), Etiqueta (só adiciona a etiqueta) e Meus textos.
+- **Prints**: print da pílula (qualquer pílula vermelha), print hakuna e Coletar tela.
+
+Minimizar deixa só a barra com o andamento. O painel reabre na última parte usada.
+
 ## Iniciar análise
 1. **Pílula da rota**
    - Vermelha, rompimento individual: print da pílula com o protocolo, anexa e envia (5 s para cancelar). Se o aviso estiver fechado, clica no símbolo de recarregar da pílula para abrir e fecha no fim. Imagens que o navegador não deixa copiar (foto do atendente, desenho do aviso) são capturadas da tela uma vez, com permissão, e guardadas só no navegador.
