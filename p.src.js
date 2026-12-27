@@ -668,9 +668,8 @@ function textos(){
   c.append(bu,g,o);pintaTxt=mostraT;mostraT();
 }
 /* ---- etiquetas do chamado: + > Adicionar etiquetas ---- */
-/* catalogo lido do proprio Yoda: [{c:categoria, t:[etiquetas]}]. mapa: etiqueta do texto -> {c,t} do Yoda, ou 0 para nao usar */
-var LE='yoassist-etiquetas',LP='yoassist-etiquetas-mapa';
-function catalogo(){try{var x=JSON.parse(localStorage.getItem(LE));return x&&Array.isArray(x.L)&&x.L.length?x.L:null;}catch(e){return null;}}
+/* pesquisa pelo nome salvo no texto. mapa: etiqueta do texto -> {t: nome no Yoda} escolhido pela pessoa, ou 0 para nao usar */
+var LP='yoassist-etiquetas-mapa',colTag='';
 function mapa(){try{return JSON.parse(localStorage.getItem(LP))||{};}catch(e){return {};}}
 function gravaMapa(e,v){var m=mapa();if(v===null)delete m[nor(e)];else m[nor(e)]=v;try{localStorage.setItem(LP,JSON.stringify(m));}catch(x){}}
 function noChamado(){return qa('app-header-with-tags .tag:not(.new) nz-tag').map(tx);}
@@ -725,120 +724,149 @@ async function escolheTag(id,nome,vv,difere){
   var ok=await until(function(){var s=selTag(id);return s&&qa(re,s).some(function(x){return tx(q('.ant-select-selection__choice__content',x)||x)===nome;});},3000);
   await fechaSel();vv();return !!ok;
 }
-async function leCatalogo(vv){
-  say('Lendo as etiquetas do Yoda (só na primeira vez)...');
-  await abreTag(vv);
-  var cs=(await listaSel('tag_category_kind_id',vv)).map(tx),L=[],ant='';
-  if(!cs.length)throw new Error('O Yoda não mostrou as categorias de etiqueta.');
+/* digita na pesquisa do campo Etiquetas e espera a lista responder */
+async function buscaTag(t,vv){
+  function aberta(){return qa('.ant-select-dropdown').some(visivel);}
+  var s=selTag('tags');if(!s)throw new Error('A janela Adicionar etiquetas fechou.');
+  if(!/ant-select-open/.test(s.className)||!aberta()){await fechaSel();toca(q('.ant-select-selection',s)||s);await until(aberta,3000);}
+  var i=q('input.ant-select-search__field',s);if(!i)throw new Error('Não achei a pesquisa do campo Etiquetas.');
+  function le(){return opsAbertas().map(tx);}
+  var ini=le().join('|'),ant=null,desde=0,t0=Date.now();
+  i.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,t);i.dispatchEvent(new Event('input',{bubbles:true}));
+  await until(function(){
+    var o=le(),a=o.join('|'),d=Date.now()-t0;
+    if(a!==ant){ant=a;desde=Date.now();}
+    if(d>=400&&o.some(function(x){return nor(x)===nor(t);}))return true;
+    return Date.now()-desde>=700&&d>=(!a?3500:a===ini?2000:0);},9000);
+  await wait(150);vv();return le();
+}
+async function marcaTag(n,vv){
+  var o=opsAbertas().filter(function(x){return tx(x)===n;})[0];
+  if(!o){await buscaTag(n,vv);o=opsAbertas().filter(function(x){return tx(x)===n;})[0];}
+  function ch(){var s=selTag('tags');return s?qa('.ant-select-selection__choice',s).map(function(x){return tx(q('.ant-select-selection__choice__content',x)||x);}):[];}
+  if(!o)return false;
+  if(ch().indexOf(n)<0)toca(o);
+  var ok=await until(function(){return ch().indexOf(n)>=0;},3000);
+  await fechaSel();vv();
+  if(ch().length>1)throw new Error('O Yoda marcou mais de uma etiqueta.');
+  return !!ok;
+}
+function botConcluir(){return until(function(){var x=botCan(janelaTag(),/^concluir$/i);return x.length===1&&!x[0].disabled?x[0]:null;},4000);}
+/* nome igual (sem acento, plural e genero). N junta tudo que apareceu, para sugerir quando nao ha igual */
+function certa(t,N){var a=acha(t,N);return a?a.t:'';}
+function junta(N,L){L.forEach(function(x){if(N.indexOf(x)<0)N.push(x);});}
+async function procuraTag(t,N,vv){
+  say('Pesquisando a etiqueta '+t+'...');
+  junta(N,await buscaTag(t,vv));if(certa(t,N))return certa(t,N);
+  var w=t.split(/[^\p{L}\d]+/u).filter(function(x){return x.length>2&&!/^(extern|resolvid|inativ|recorrent|ficou|testand|problem|client|rede|para|com|das|dos)/i.test(x);}).slice(0,3);
+  for(var i=0;i<w.length;i++){junta(N,await buscaTag(w[i],vv));if(certa(t,N))return certa(t,N);}
+  junta(N,(await listaSel('tags',vv)).map(tx));
+  return certa(t,N);
+}
+/* reserva: so quando o Yoda nao mostra etiquetas, ou nao libera Concluir, sem categoria */
+async function porCategoria(t,N,vv){
+  say('O Yoda pediu a categoria. Procurando '+t+' em cada uma...');
+  var cs=(await listaSel('tag_category_kind_id',vv)).map(tx);
   for(var i=0;i<cs.length;i++){
-    say('Lendo as etiquetas do Yoda ('+(i+1)+'/'+cs.length+')...');
     if(!await escolheTag('tag_category_kind_id',cs[i],vv))continue;
-    var t=(await listaSel('tags',vv,ant)).map(tx);ant=t.join('|');
-    if(t.length)L.push({c:cs[i],t:t.filter(function(x,j){return t.indexOf(x)===j;})});
+    var L=await buscaTag(t,vv),n=certa(t,L);
+    if(!n){L=(await listaSel('tags',vv)).map(tx);n=certa(t,L);}
+    junta(N,L);
+    if(n&&await marcaTag(n,vv)){var b=await botConcluir();if(b)return {n:n,b:b};}
   }
-  await fechaTag();
-  if(!L.length)throw new Error('O Yoda não mostrou nenhuma etiqueta.');
-  try{localStorage.setItem(LE,JSON.stringify({L:L}));}catch(e){}
-  return L;
+  return null;
 }
 /* compara nomes sem acento, plural e genero: "Lentidão - Resolvida" = "LENTIDAO RESOLVIDO" */
 function raizes(t){return nor(t).split(' ').filter(function(w){return w&&!/^(de|da|do|das|dos|na|no|em|a|o|e|com|para|por)$/.test(w);}).map(function(w){return w.length>4?w.replace(/s$/,'').replace(/[ao]$/,''):w;});}
-function parecidas(e,L){
+function parecidas(e,N){
   var a=raizes(e),o=[];
-  L.forEach(function(g){g.t.forEach(function(t){
+  N.forEach(function(t){
     var b=raizes(t),cm=a.filter(function(w){return b.indexOf(w)>=0;}),n=cm.some(function(w){return !/^(extern|resolvid|inativ|recorrent|ficou|testand|problem|client|rede)$/.test(w);})?cm.length:0,p=nor(t)===nor(e)?2:a.slice().sort().join(' ')===b.slice().sort().join(' ')?1.5:a.length+b.length?2*n/(a.length+b.length):0;
-    if(p>0)o.push({c:g.c,t:t,p:p});});});
+    if(p>0)o.push({t:t,p:p});});
   return o.sort(function(m,n){return n.p-m.p;});
 }
-/* certeza so com nome igual e em uma unica categoria */
-function acha(e,L){var p=parecidas(e,L),i=p.filter(function(x){return x.p===(p[0]||{}).p&&x.p>=1.5;});return i.length===1?i[0]:null;}
-function existe(v,L){return L.some(function(g){return g.c===v.c&&g.t.indexOf(v.t)>=0;});}
-async function poeTag(v,vv){
-  if(noChamado().some(function(t){return nor(t)===nor(v.t);}))return 'ja';
-  say('Adicionando a etiqueta '+v.t+'...');
+/* certeza so com nome igual */
+function acha(e,N){var p=parecidas(e,N),i=p.filter(function(x){return x.p===(p[0]||{}).p&&x.p>=1.5;});return i.length===1?i[0]:null;}
+/* {r:'ok'|'ja', t:nome no Yoda} ou {r:'?', N:nomes que apareceram} */
+async function poeTag(t,vv){
+  function tem(n){return noChamado().some(function(x){return nor(x)===nor(n);});}
+  if(tem(t))return {r:'ja',t:t};
   await abreTag(vv);
-  if(!await escolheTag('tag_category_kind_id',v.c,vv))throw new Error('A categoria '+v.c+' não aparece mais no Yoda.');
-  if(!await escolheTag('tags',v.t,vv))throw new Error('A etiqueta '+v.t+' não aparece mais em '+v.c+'.');
-  var s=selTag('tags'),ch=s?qa('.ant-select-selection__choice',s):[];
-  if(ch.length!==1)throw new Error('O Yoda marcou mais de uma etiqueta.');
-  var b=await until(function(){var x=botCan(janelaTag(),/^concluir$/i);return x.length===1&&!x[0].disabled?x[0]:null;},4000);
-  if(!b)throw new Error('O botão Concluir não liberou.');
+  var N=[],n=await procuraTag(t,N,vv),b=null;
+  if(n&&tem(n))return {r:'ja',t:n};
+  if(n){
+    if(!await marcaTag(n,vv))throw new Error('A etiqueta '+n+' apareceu na pesquisa, mas o Yoda não marcou.');
+    b=await botConcluir();
+  }else if(N.length){colTag=N.join(' | ');return {r:'?',N:N};}
+  if(!b){
+    var pc=await porCategoria(n||t,N,vv);
+    if(!pc){if(!N.length)throw new Error('O Yoda não mostrou nenhuma etiqueta.');if(n)throw new Error('O botão Concluir não liberou.');colTag=N.join(' | ');return {r:'?',N:N};}
+    n=pc.n;b=pc.b;
+  }
+  say('Adicionando a etiqueta '+n+'...');
   vv();var av=avisos();b.click();
   var er='',ok=await until(function(){
-    var n=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x)&&avisoRuim(x);})[0];if(n){er=tx(n);return true;}
-    return noChamado().some(function(t){return nor(t)===nor(v.t);});},15000);
+    var nv=avisos().filter(function(x){return av.indexOf(x)<0&&tx(x)&&avisoRuim(x);})[0];if(nv){er=tx(nv);return true;}
+    return tem(n);},15000);
   vv();
   if(er)throw new Error('O Yoda retornou: '+er);
   if(!ok)throw new Error('O Yoda não mostrou a etiqueta no chamado. Confira antes de repetir.');
-  return 'ok';
+  return {r:'ok',t:n};
 }
 /* fluxo completo para um texto {e,...}. Nunca derruba o painel: erro vira aviso com "Tentar de novo" */
-async function etiqueta(b,pre){
+async function etiqueta(b,pre,nome){
   if(rodando){say('Espere a etapa atual terminar.',1);return;}
-  rodando=true;trava(true);eb.replaceChildren();
-  var k=chave(),perg=null;pre=pre||'';
+  var m=mapa()[nor(b.e)];pre=pre||'';
+  if(!nome&&m===0){say(pre+'Este texto está marcado para não usar etiqueta.');trocaTag(b,'Sem etiqueta neste texto.');return;}
+  eb.replaceChildren();
+  var t=nome||(m&&m.t)||b.e,x=await rodaTag(t,pre);
+  if(!x)return;
+  if(x.erro){var c=el('div','q'),z=el('div','r');c.append(el('b','','Etiqueta do chamado'),el('div','',b.e));z.append(btn('Tentar de novo',function(){etiqueta(b,'',nome);}));c.append(z);eb.replaceChildren(c);return;}
+  if(x.r==='?'){if(m)gravaMapa(b.e,null);perguntaTag(b,x.N,pre);return;}
+  if(nome)gravaMapa(b.e,{t:x.t});
+  trocaTag(b,'Etiqueta: '+x.t);
+}
+/* abre a janela, pesquisa, conclui e fecha. Nunca derruba o painel; null: painel fechado ou outro chamado */
+async function rodaTag(t,pre){
+  if(rodando){say('Espere a etapa atual terminar.',1);return null;}
+  rodando=true;trava(true);
+  var k=chave(),x=null;
   function vv(){if(!vivo)throw null;if(chave()!==k)throw new Error('O chamado aberto mudou.');}
   try{
-    var L=catalogo()||await leCatalogo(vv),m=mapa()[nor(b.e)];
-    if(m===0){say(pre+'Este texto está marcado para não usar etiqueta.');trocaTag(b,'Sem etiqueta neste texto.');return;}
-    if(m&&!existe(m,L)){L=await leCatalogo(vv);if(!existe(m,L)){gravaMapa(b.e,null);m=null;}}
-    var v=m||acha(b.e,L);
-    if(!v){perg=L;return;}
-    var x=await poeTag(v,vv);
-    say(pre+(x==='ja'?'A etiqueta '+v.t+' já estava no chamado.':'Etiqueta '+v.t+' adicionada.'));
-    trocaTag(b,'Etiqueta: '+v.t+' ('+v.c+')');
-  }catch(e){
-    if(!e)return;
-    /* nome mudou no Yoda: le as listas de novo na proxima */
-    if(/não aparece mais/.test(e.message))try{localStorage.removeItem(LE);}catch(x){}
-    say(pre+'Etiqueta não adicionada: '+e.message,1);
-    if(vivo&&chave()===k){var c=el('div','q'),z=el('div','r');c.append(el('b','','Etiqueta do chamado'),el('div','',b.e));z.append(btn('Tentar de novo',function(){etiqueta(b);}));c.append(z);eb.replaceChildren(c);}
-  }finally{
-    try{await fechaTag();}catch(e){}
-    rodando=false;trava(false);
-    if(perg&&vivo)perguntaTag(b,perg,pre);
-  }
+    x=await poeTag(t,vv);
+    if(x.r!=='?')say(pre+(x.r==='ja'?'A etiqueta '+x.t+' já estava no chamado.':'Etiqueta '+x.t+' adicionada.'));
+  }catch(e){if(e){say(pre+'Etiqueta não adicionada: '+e.message,1);x={erro:true};}}
+  finally{try{await fechaTag();}catch(e){}rodando=false;trava(false);}
+  return vivo&&chave()===k?x:null;
 }
 function trocaTag(b,t){
-  var c=el('div','q'),z=el('div','r');z.append(btn('Trocar etiqueta deste texto',function(){var L=catalogo();if(L)perguntaTag(b,L,'');}));
+  var c=el('div','q'),z=el('div','r');z.append(btn('Trocar etiqueta deste texto',function(){perguntaTag(b,[],'');}));
   c.append(el('b','','Etiqueta do chamado'),el('div','',t),z);eb.replaceChildren(c);
 }
-/* por uma etiqueta sem inserir texto */
-function formTag(){
-  subRe('etiqueta');
-  var c=el('div','q'),L=catalogo(),z=el('div','r');tb.replaceChildren(c);c.append(el('b','','Etiqueta do chamado'));
-  if(L){
-    var l=el('label','','Etiqueta do Yoda'),e=seletor(L);l.append(e);c.append(l);
-    z.append(acao('Adicionar etiqueta',function(){var v=doSeletor(e,L);if(v)soTag(v);else say('Escolha a etiqueta.',1);},'m'),acao('Atualizar lista',function(){soTag(null);}));
-  }else{c.append(el('div','','Na primeira vez, o painel lê a lista de etiquetas do Yoda.'));z.append(acao('Carregar etiquetas',function(){soTag(null);},'m'));}
-  c.append(z);
+/* campo para pesquisar outro nome no Yoda */
+function campoTag(rot,usa,ini){
+  var g=el('div'),l=el('label','',rot),i=el('input'),z=el('div','r');i.value=ini||'';
+  function vai(){var t=i.value.trim();if(t)usa(t);else say('Digite o nome da etiqueta.',1);}
+  i.onkeydown=function(e){if(e.key==='Enter')vai();};
+  l.append(i);z.append(btn('Adicionar etiqueta',vai,'m'));g.append(l,z);return g;
 }
-async function soTag(v){
-  if(rodando){say('Espere a etapa atual terminar.',1);return;}
-  rodando=true;trava(true);
-  var k=chave();
-  function vv(){if(!vivo)throw null;if(chave()!==k)throw new Error('O chamado aberto mudou.');}
-  try{
-    if(!v){await leCatalogo(vv);say('Lista de etiquetas carregada.');}
-    else say(await poeTag(v,vv)==='ja'?'A etiqueta '+v.t+' já estava no chamado.':'Etiqueta '+v.t+' adicionada.');
-  }catch(e){if(e)say((v?'Etiqueta não adicionada: ':'Lista não carregada: ')+e.message,1);}
-  finally{try{await fechaTag();}catch(e){}rodando=false;trava(false);if(!v&&vivo&&subR==='etiqueta')formTag();}
+function botsTag(t,N,usa){var z=el('div','r');parecidas(t,N).filter(function(x){return x.p>=.4;}).slice(0,6).forEach(function(v){z.append(btn(v.t,function(){usa(v.t);}));});return z;}
+/* por uma etiqueta sem inserir texto */
+function formTag(t,N){
+  subRe('etiqueta');
+  var c=el('div','q');tb.replaceChildren(c);
+  async function usa(n){var x=await rodaTag(n,'');if(x&&x.r==='?'){say('Não achei a etiqueta '+n+' no Yoda.',1);if(subR==='etiqueta')formTag(n,x.N);}}
+  c.append(el('b','','Etiqueta do chamado'));
+  if(N){var z=botsTag(t,N,usa);c.append(el('div','',z.children.length?'Nomes parecidos no Yoda:':'Nenhum nome parecido no Yoda. Tente outro.'),z);}
+  c.append(campoTag('Nome da etiqueta',usa,t));
 }
 /* sem nome igual no Yoda: a pessoa escolhe uma vez e o painel lembra */
-function seletor(L,at){
-  var s=el('select');s.append(new Option('Escolher...',''));
-  L.forEach(function(g,i){var o=el('optgroup');o.label=g.c;g.t.forEach(function(t,j){var y=new Option(t,i+':'+j);if(at&&at.c===g.c&&at.t===t)y.selected=true;o.append(y);});s.append(o);});
-  return s;
-}
-function doSeletor(s,L){var p=s.value.split(':');return s.value?{c:L[p[0]].c,t:L[p[0]].t[p[1]]}:null;}
-function perguntaTag(b,L,pre){
-  var c=el('div','q'),z=el('div','r'),l=el('label','','Outra etiqueta do Yoda'),s=seletor(L),w=el('div','r'),p=parecidas(b.e,L).filter(function(x){return x.p>=.4;}).slice(0,5);
-  function usa(v){gravaMapa(b.e,v);etiqueta(b);}
-  p.forEach(function(v){z.append(btn(v.t+' ('+v.c+')',function(){usa({c:v.c,t:v.t});}));});
-  s.onchange=function(){var v=doSeletor(s,L);if(v)usa(v);};l.append(s);
+function perguntaTag(b,N,pre){
+  var c=el('div','q'),w=el('div','r');
+  function usa(n){etiqueta(b,'',n);}
   w.append(btn('Não usar etiqueta neste texto',function(){gravaMapa(b.e,0);trocaTag(b,'Sem etiqueta neste texto.');say('Certo, este texto fica sem etiqueta.');}),btn('Agora não',function(){eb.replaceChildren();}));
-  c.append(el('b','','Qual etiqueta do Yoda usar para "'+b.e+'"?'),el('div','','Escolha uma vez; o painel lembra nas próximas.'),z,l,w);eb.replaceChildren(c);c.scrollIntoView({block:'nearest'});
-  say(pre+'Escolha a etiqueta do Yoda.');
+  c.append(el('b','','Qual etiqueta do Yoda usar para "'+b.e+'"?'),el('div','','Escolha uma vez; o painel lembra nas próximas.'),botsTag(b.e,N,usa),campoTag('Pesquisar outro nome no Yoda',usa),w);eb.replaceChildren(c);c.scrollIntoView({block:'nearest'});
+  say(pre+(N.length?'Não achei a etiqueta '+b.e+' no Yoda. ':'')+'Escolha a etiqueta.');
 }
 /* cadastro manual: etiqueta, externo e mensagem */
 function formTexto(ed){
@@ -847,8 +875,6 @@ function formTexto(ed){
   function campo(n,e){var l=el('label','',n);l.append(e);return l;}
   t.maxLength=80;m.rows=7;f.append(el('legend','','Externo'));
   [['Sim',true],['Não',false]].forEach(function(y){var l=el('label','ra'),k=el('input');k.type='radio';k.name='yd-ext';k.onchange=function(){ex=y[1];};if(ed&&!!ed.x===y[1]){k.checked=true;ex=y[1];}l.append(k,D.createTextNode(y[0]));f.append(l);});
-  var L=catalogo(),sy=null,at=ed?mapa()[nor(ed.e)]||(L&&acha(ed.e,L)):null;
-  if(L){sy=seletor(L,at);sy.onchange=function(){var v=doSeletor(sy,L);if(v&&!t.value.trim())t.value=v.t;};t.onchange=function(){if(!sy.value){var v=acha(t.value,L);if(v)sy.value=L.findIndex(function(g){return g.c===v.c;})+':'+L.filter(function(g){return g.c===v.c;})[0].t.indexOf(v.t);}};}
   if(ed){t.value=ed.e;m.value=ed.m;}
   z.append(btn('Salvar',function(){
     var e=t.value.trim(),x=m.value.trim(),L0=meus();
@@ -857,12 +883,11 @@ function formTexto(ed){
     if(PES.test(e+' '+x)){say('O texto parece ter CPF, telefone ou e-mail. Remova o dado do cliente antes de salvar.',1);return;}
     if(ed)L0=L0.filter(function(y){return nor(y.e)!==nor(ed.e);});
     if(L0.some(function(y){return nor(y.e)===nor(e);})){say('Você já tem um texto com essa etiqueta.',1);return;}
-    var vy=sy&&doSeletor(sy,L);if(sy&&!vy){say('Escolha a etiqueta do Yoda para este texto.',1);return;}
     var na=base().some(function(y){return nor(y.e)===nor(e);});
-    L0.push({e:e,x:ex,m:x});if(!gravaMeus(L0))return;if(vy)gravaMapa(e,vy);
+    L0.push({e:e,x:ex,m:x});if(!gravaMeus(L0))return;
     listaMeus();say(na?'Texto salvo. Ele vale no lugar do texto da base com a mesma etiqueta.':'Texto salvo.');
   },'m'),btn('Cancelar',function(){listaMeus();}));
-  c.append(el('b','',ed?'Editar texto':'Adicionar texto'),campo('Etiqueta',t),sy?campo('Etiqueta do Yoda',sy):el('div','av','A etiqueta do Yoda será escolhida no primeiro uso.'),f,campo('Mensagem',m),z);t.focus();
+  c.append(el('b','',ed?'Editar texto':'Adicionar texto'),campo('Etiqueta',t),el('div','','Use o mesmo nome da etiqueta do Yoda: o painel pesquisa por ele.'),f,campo('Mensagem',m),z);t.focus();
 }
 function listaMeus(){
   subRe('meus');
@@ -1544,7 +1569,7 @@ async function procede(k){
 }
 async function coletar(){
   var c;
-  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(catalogo())c.t+='\n## ETIQUETAS DO YODA\n'+catalogo().map(function(g){return g.c+': '+g.t.join(' | ');}).join('\n');if(colDis)c.t+='\n## DISPOSITIVOS CONECTADOS\n'+colDis;if(colCan)c.t+='\n## OTIMIZAR CANAL COM ERRO\n'+colCan;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
+  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(colTag)c.t+='\n## ETIQUETAS DO YODA\n'+colTag;if(colDis)c.t+='\n## DISPOSITIVOS CONECTADOS\n'+colDis;if(colCan)c.t+='\n## OTIMIZAR CANAL COM ERRO\n'+colCan;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
   try{await navigator.clipboard.writeText(c.t);say('Tela copiada ('+c.t.length+' caracteres)'+(c.jan?'.':', mas não achei nenhuma janela aberta.')+' Confira se não sobrou dado de cliente antes de enviar.');}
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
