@@ -6,7 +6,7 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
 ## Partes do painel
 
 - **Análise**: Completa (faz tudo), Por etapa (hakuna, sinal, splitter, gerência ou dispositivos conectados) e Procedimentos (reiniciar e ativar, otimizar canal).
-- **Preencher**: Textos (pesquisa e insere na mensagem), Etiqueta (só adiciona a etiqueta) e Meus textos.
+- **Preencher**: Textos (pesquisa e insere na mensagem), Etiqueta (só adiciona a etiqueta), Externo (encaminha) e Meus textos.
 - **Prints**: print da pílula (qualquer pílula vermelha), print hakuna e Coletar tela.
 
 Minimizar deixa só a barra com o andamento. O painel reabre na última parte usada.
@@ -54,6 +54,11 @@ Ao clicar em um texto, o painel insere a mensagem (sem enviar) e adiciona a etiq
 - Pesquisa direto no campo Etiquetas pelo nome salvo no texto. A categoria só é usada se o Yoda não mostrar etiquetas, ou não liberar Concluir, sem ela.
 - Nome igual (sem contar acento, maiúscula, gênero e plural): adiciona direto. Senão, mostra os parecidos, pergunta uma vez e lembra (`yoassist-etiquetas-mapa`).
 - Erro na etiqueta não desfaz o texto nem para o painel: mostra o motivo e "Tentar de novo".
+
+## Atendimento externo
+Vale para textos marcados como externo. Depois que o registro é enviado (ou no botão Encaminhar): Enviar > Encaminhar para > Suporte Externo > Novo agendamento, e marca o tipo de problema.
+- Compara a etiqueta com a lista sem contar "Externo" e o que está entre parênteses. Se não houver um problema claramente equivalente, pergunta uma vez e lembra (`yoassist-problemas`).
+- Para no tipo de problema. Continuar, data e revisão ficam com a pessoa.
 
 ## Coletar tela
 Copia a estrutura das janelas abertas com os dados pessoais mascarados, para programar os próximos passos.

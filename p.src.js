@@ -97,7 +97,7 @@ function diagnostico(ts){
   return {passo:passo,itens:its,estado:est,los:los,semSinalItens:segs,irregular:!!lido&&ruim(sg),olt:its.some(function(x){return x.t==='OLT em manutenção';})};
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
-var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok'.split(' ');
+var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok novo agendamento encaminhar chamado aguardar para suporte externo quais são os tipos problemas serviço revisão continuar enviar'.split(' ');
 function coleta(so){
   var al={},n={mac:0,sn:0};
   function ap(t,k){k=k.toUpperCase();if(!al[k])al[k]=t+(++n[t]);return '['+al[k]+']';}
@@ -120,7 +120,7 @@ function coleta(so){
   /* livre: rotulo de botao, coluna ou campo, e os testes, que nao tem nome de cliente */
   function anda(e,livre){
     if(e===host||/^(svg|style|script|template|noscript)$/i.test(e.tagName))return '';
-    livre=livre||/^(button|th|label)$/i.test(e.tagName)||e.classList.contains('info-grid__label');
+    livre=livre||(/dropdown-menu-item/.test(e.className)&&/\((reparo|servi[cç]o)[^)]*\)$/i.test(tx(e)))||/^(button|th|label)$/i.test(e.tagName)||e.classList.contains('info-grid__label');
     var o='<'+e.tagName.toLowerCase();
     Array.prototype.forEach.call(e.attributes,function(x){
       if(/^(class|id|role|type|data-testid|disabled|icontype|colspan)$/.test(x.name))o+=' '+x.name+'="'+(x.name==='class'?x.value.replace(/\s*ng-(star-inserted|tns\S*|trigger\S*)/g,'').trim():x.value.replace(/\d{5,}/g,'0'))+'"';
@@ -136,7 +136,7 @@ function coleta(so){
   }
   var L=['YOASSIST-COLETA v1'];
   if(so)return {t:'## TELA\n'+anda(so)};
-  qa('.cdk-overlay-container .cdk-overlay-pane,.cdk-overlay-container .ant-modal,.cdk-overlay-container .ant-drawer,nz-modal-container,nz-message-container,nz-notification-container')
+  qa('.cdk-overlay-container .cdk-overlay-pane,.cdk-overlay-container .ant-modal,.cdk-overlay-container .ant-drawer,nz-modal-container,.ant-modal,.ant-drawer-content,nz-message-container,nz-notification-container')
     .filter(function(e,i,a){return serve(e)&&tx(e)&&!a.some(function(o){return o!==e&&o.contains(e);});}).forEach(function(e){L.push('## JANELA',anda(e));});
   var jan=L.length>1;
   ['.fiber-card','brisanet-config-report'].forEach(function(x){var e=q(x);if(e)L.push('## '+x,anda(e,x==='brisanet-config-report'));});
@@ -318,7 +318,7 @@ var TIPOS={
 var host=el('div');host.id=ID;host.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647';
 var sh=host.attachShadow({mode:'open'}),st=el('style');
 st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,sans-serif}[hidden]{display:none!important}.p{width:330px;height:520px;min-width:250px;min-height:150px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:both;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#1c2536;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 30px rgba(0,21,80,.3);font-size:13px;line-height:1.4}.h{flex:none;display:flex;align-items:center;gap:8px;background:#001550;color:#fff;padding:9px 12px;font-weight:600;cursor:move;user-select:none;touch-action:none}.h span{flex:1}.f{flex:1;overflow:auto;padding:10px 12px}.b{flex:none;padding:8px 20px 12px 12px;border-top:1px solid #dde3ec}button{font-size:13px;padding:7px 10px;border:1px solid #0858ce;border-radius:6px;background:#fff;color:#0858ce;cursor:pointer}button:hover{background:#edf3fc}button:disabled{opacity:.45;cursor:default}button.m{background:#0858ce;color:#fff}.h button{border-color:#fff8;background:transparent;color:#fff;padding:3px 9px}.i{padding:7px 9px;border-radius:4px;margin-bottom:6px;background:#eef1f6;overflow-wrap:anywhere}.i.vermelho,.i.erro{background:#fde5e3}.i.verde,.i.ok{background:#e6f5ec}.i.atencao{background:#fff3d6}.i b{display:block}.r{display:flex;flex-wrap:wrap;gap:6px}.q{border:1px solid #0858ce;border-radius:6px;padding:9px 10px;margin-bottom:8px}.q b{display:block;margin-bottom:3px}.q ol{margin:5px 0;padding-left:20px}.q .r{margin-top:8px}.bu{position:relative;margin-bottom:9px}.bu svg{position:absolute;left:9px;top:8px;width:16px;height:16px;fill:none;stroke:#46505f;stroke-width:1.6;stroke-linecap:round}.bu input{width:100%;font-size:13px;padding:7px 8px 7px 31px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}button.c{padding:4px 9px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}button.c[aria-pressed=true]{background:#001550;border-color:#001550;color:#fff}.ex{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;background:#fff3d6;color:#6b4300}.ci{border-top:1px solid #dde3ec;padding:9px 0}.pv{margin-top:4px;color:#46505f;max-height:54px;overflow:hidden}.av{color:#8a4b00;margin-bottom:8px}.q label>input:not([type=radio]){display:block;width:100%;font-size:13px;padding:7px 8px;margin-top:4px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}.q label>textarea{margin-top:4px}.q select{display:block;width:100%;font-size:13px;padding:6px 8px;margin-top:4px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536}fieldset{border:0;margin:8px 0 0;padding:0}legend{padding:0}.q .ra{display:inline-flex;align-items:center;gap:5px;margin:4px 14px 0 0}.q .ra input{width:auto;margin:0}details>.r{margin-top:6px}.q textarea{resize:vertical;width:100%;font-size:13px;padding:6px 8px;border:1px solid #9aa8bd;border-radius:6px;background:#fff;color:#1c2536;margin-top:8px}.q label{display:block;margin-top:8px}summary{cursor:pointer;margin-top:8px}.s{min-height:18px;margin-bottom:6px}.s.e{color:#b3261e}[role=tablist]{display:flex}.n{flex:none;border-bottom:1px solid #dde3ec;background:#f5f7fb}.n button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#46505f;padding:9px 4px 6px;font-weight:600}.n button[aria-selected=true]{border-bottom-color:#0858ce;color:#0858ce;background:#fff}.sn{gap:5px;flex-wrap:wrap;margin-bottom:10px}.sn button{padding:4px 10px;border-color:#9aa8bd;border-radius:14px;color:#1c2536}.sn button[aria-selected=true]{background:#001550;border-color:#001550;color:#fff}button:focus-visible{outline:2px solid #f08a24;outline-offset:1px}.g{margin-bottom:10px}.g p{margin:0 0 8px;color:#46505f}.g .t{font-weight:600;margin:12px 0 6px;color:#1c2536}.b:not(:has(button:not([hidden]))),.min .b:not(:has(button:not([hidden]):not(.rf))){display:none}.h{flex-wrap:wrap}.hs{display:none!important}.min{width:270px!important;height:auto!important;min-height:0;resize:none}.min .n,.min .f,.min .rf{display:none}.min .h .hs{display:block!important;flex:1 0 100%;font-weight:400;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.min .hs:empty{display:none!important}img{max-width:100%;border:1px solid #c9d2e0;border-radius:4px;margin:0 0 8px;display:block}';
-var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),hs=el('span','hs'),sg=el('div'),nv=el('div','n'),so=false,th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),eb=el('div'),r=el('div','r');
+var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),hs=el('span','hs'),xb=el('div'),sg=el('div'),nv=el('div','n'),so=false,th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),eb=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
 function say(m,e){if(so)m=m.replace(/^3\/3 /,'');s.textContent=hs.textContent=m;s.className='s'+(e?' e':'');}
@@ -343,10 +343,10 @@ var gA={completa:grupo(el('p','','Checa pílula, sinal e gerência e indica o qu
     acao('Gerência do roteador',function(){etapa('Verificando a gerência do roteador...',eGer);}),acao('Dispositivos conectados',function(){etapa('Procurando o roteador...',eDis);}))),
   proc:grupo(el('p','','Mostra as etapas antes. Só começa em Iniciar procedimento.'),fila(acao('Reiniciar e ativar',function(){prepara(cxReinicia);}),acao('Otimizar canal',function(){prepara(cxCanal);})))};
 var nA=guias('sn',[['completa','Completa'],['etapa','Por etapa'],['proc','Procedimentos']],subAn),
-  nR=guias('sn',[['textos','Textos'],['etiqueta','Etiqueta'],['meus','Meus textos']],function(x){abreR(x);});
+  nR=guias('sn',[['textos','Textos'],['etiqueta','Etiqueta'],['externo','Externo'],['meus','Meus textos']],function(x){abreR(x);});
 function subAn(x){marca(nA,x);Object.keys(gA).forEach(function(y){gA[y].hidden=y!==x;});}
 sec.A=el('div');sec.A.append(nA,gA.completa,gA.etapa,gA.proc,inf,lst,sg);
-sec.R=el('div');sec.R.append(nR,eb,tb);
+sec.R=el('div');sec.R.append(nR,eb,xb,tb);
 sec.P=el('div');sec.P.append(grupo(el('p','','Gera o print, anexa no chamado e envia em 5 segundos.'),fila(bQ,bH)),th,grupo(el('div','t','Ajuste do painel'),el('p','','Copia a estrutura da tela para corrigir o YoAssist.'),bC));
 subAn('completa');
 r.append(bF,bG,bV,bR,bP,bX);f.append(s,sec.A,sec.R,sec.P);bb.append(r);p.append(h,nv,f,bb);sh.append(st,p);
@@ -358,8 +358,8 @@ function abre(x,sub){
   if(ultSit.length&&ultK!==chave())sugere([]);
   if(sub||!subR)abreR(sub||'textos');
 }
-function abreR(x){if(x==='textos')textos();else if(x==='meus')listaMeus();else formTag();}
-function subRe(x){subR=x;marca(nR,x);eb.hidden=x!=='textos';}
+function abreR(x){if(x==='textos')textos();else if(x==='meus')listaMeus();else if(x==='externo')formExt();else formTag();}
+function subRe(x){subR=x;marca(nR,x);eb.hidden=x!=='textos';xb.hidden=x!=='textos'&&x!=='externo';}
 function minimiza(v){
   p.classList.toggle('min',v);bM.textContent=v?'Abrir':'Minimizar';
   if(host.style.left){var b=p.getBoundingClientRect();poe(b.left,b.top);}
@@ -634,7 +634,7 @@ function sugestoes(sits){
   return itens().filter(function(b){return !/\bfwa\b/.test(nor(b.e))&&ord(b)>=0;}).sort(function(m,n){return ord(m)-ord(n);});
 }
 function botTexto(b){
-  var y=btn(b.e,async function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}if(aba!=='R'||subR!=='textos')abre('R','textos');if(await insere(b.m))etiqueta(b,/X{3,}/.test(b.m)?'Texto inserido (troque o XXXX). ':'Texto inserido. ');});
+  var y=btn(b.e,async function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}if(aba!=='R'||subR!=='textos')abre('R','textos');if(await insere(b.m)){xb.replaceChildren();vigia++;if(b.x)esperaEnvio(b);etiqueta(b,/X{3,}/.test(b.m)?'Texto inserido (troque o XXXX). ':'Texto inserido. ');}});
   y.title='Externo: '+(b.x?'Sim':'Não')+'\n\n'+b.m;if(b.x&&!/externo/i.test(b.e))y.append(el('span','ex','Externo'));return y;
 }
 /* resultado da analise: atalho na parte Analise e a mesma lista em Preencher */
@@ -698,7 +698,7 @@ async function fechaTag(){
 /* abre uma lista e espera parar de crescer; difere: lista anterior, para nao ler opcoes velhas */
 async function listaSel(id,vv,difere){
   await fechaSel();
-  var s=selTag(id);if(!s)throw new Error('A janela Adicionar etiquetas fechou.');
+  var fn=typeof id==='function',s=fn?id():selTag(id);if(!s)throw new Error(fn?'A janela do Yoda fechou.':'A janela Adicionar etiquetas fechou.');
   toca(q('.ant-select-selection',s)||s);
   var ant='',desde=Date.now(),t0=Date.now(),n=0;
   await until(function(){
@@ -867,6 +867,125 @@ function perguntaTag(b,N,pre){
   w.append(btn('Não usar etiqueta neste texto',function(){gravaMapa(b.e,0);trocaTag(b,'Sem etiqueta neste texto.');say('Certo, este texto fica sem etiqueta.');}),btn('Agora não',function(){eb.replaceChildren();}));
   c.append(el('b','','Qual etiqueta do Yoda usar para "'+b.e+'"?'),el('div','','Escolha uma vez; o painel lembra nas próximas.'),botsTag(b.e,N,usa),campoTag('Pesquisar outro nome no Yoda',usa),w);eb.replaceChildren(c);c.scrollIntoView({block:'nearest'});
   say(pre+(N.length?'Não achei a etiqueta '+b.e+' no Yoda. ':'')+'Escolha a etiqueta.');
+}
+/* ---- atendimento externo: Enviar > Suporte Externo > Novo agendamento > tipo de problema. Para antes de Continuar ---- */
+var LQ='yoassist-problemas',vigia=0,colProb='',ultProb='';
+function mapaP(){try{return JSON.parse(localStorage.getItem(LQ))||{};}catch(e){return {};}}
+function gravaP(e,n){var m=mapaP();if(n)m[nor(e)]=n;else delete m[nor(e)];try{localStorage.setItem(LQ,JSON.stringify(m));}catch(x){}}
+/* janela pelo titulo; os eventos do chamado tambem tem "Novo Agendamento", entao so vale o que esta por cima da pagina */
+function janelaDe(re){
+  var o=null;
+  qa('*').forEach(function(x){
+    if(x.children.length||!re.test(tx(x))||!visivel(x))return;
+    var w=x.closest('.ant-modal,.ant-drawer-content');
+    if(!w)for(var e=x;e&&e!==D.body;e=e.parentElement)if(getComputedStyle(e).position==='fixed'){w=e;break;}
+    if(w)o=w;});
+  return o;
+}
+function janEnc(){return janelaDe(/^Encaminhar chamado$/i);}
+function janAg(){return janelaDe(/^Novo agendamento$/i);}
+/* campo de lista logo depois do rotulo */
+function campoDe(w,re){
+  if(!w)return null;
+  var l=folhas(w).filter(function(x){return re.test(tx(x));})[0];
+  return l?qa('nz-select',w).filter(function(x){return visivel(x)&&(l.compareDocumentPosition(x)&4);})[0]||null:null;
+}
+/* "PON Piscando - Externo" = "PON Piscando (reparo fisico)". Certeza: todas as palavras do nome menor estao no maior e nao ha outro perto */
+function comparaP(e,L){
+  function pal(t){return raizes(t.replace(/\([^)]*\)/g,' ')).filter(function(w){return w!=='extern';});}
+  var a=pal(e);
+  return L.map(function(t){var b=pal(t),n=a.filter(function(w){return b.indexOf(w)>=0;}).length;return {t:t,p:a.length+b.length?2*n/(a.length+b.length):0,s:n>0&&n===Math.min(a.length,b.length)};}).sort(function(m,n){return n.p-m.p;});
+}
+function problema(e,L){var c=comparaP(e,L);return c[0]&&c[0].s&&c[0].p>=.75&&(!c[1]||c[0].p-c[1].p>=.1)?c[0].t:'';}
+async function externo(b,nome){
+  if(rodando){say('Espere a etapa atual terminar.',1);return;}
+  vigia++;rodando=true;trava(true);xb.replaceChildren();
+  var p0=protocolo(),parar=false,perg=null,bS=btn('Parar encaminhamento',function(){parar=true;});r.append(bS);
+  /* a pagina pode mudar de endereco no caminho: confere pelo protocolo */
+  function vv(){if(!vivo)throw null;if(parar)throw new Error('Encaminhamento parado. Confira a janela aberta no Yoda.');var p=protocolo();if(p&&p!==p0)throw new Error('O chamado aberto mudou.');}
+  function ate(f,ms){return until(function(){return !vivo||parar||f();},ms);}
+  async function escolhe(campo,n,multi){
+    var o=opsAbertas().filter(function(x){return tx(x)===n;})[0];if(!o)return false;
+    function feito(){var s=campo();return !!s&&qa(multi?'.ant-select-selection__choice':'.ant-select-selection-selected-value',s).some(function(x){return tx(q('.ant-select-selection__choice__content',x)||x)===n;});}
+    if(!feito())toca(o);
+    return await ate(function(){return feito()||(!multi&&janAg());},4000)&&(feito()||(!multi&&!!janAg()));
+  }
+  try{
+    if(!janAg()){
+      if(!janEnc()){
+        say('Abrindo o Enviar...');
+        var it=qa('app-attendance-header .item').filter(function(x){return /^Enviar$/i.test(tx(q('.icon-label',x)||x))&&visivel(x);});
+        if(it.length!==1)throw new Error('Não achei o botão Enviar ao lado do protocolo. Veja se o chamado está em Trabalhando.');
+        toca(q('.icon',it[0])||it[0]);
+        await ate(function(){return janEnc()||janAg();},10000);vv();
+      }
+      if(!janAg()){
+        var cE=function(){return campoDe(janEnc(),/^Encaminhar para/i);};
+        if(!await ate(cE,5000))throw new Error('A janela Encaminhar chamado não abriu.');
+        vv();say('Selecionando Suporte Externo...');
+        await listaSel(cE,vv);
+        if(!await escolhe(cE,'Suporte Externo'))throw new Error('Não consegui selecionar Suporte Externo. Selecione no Yoda e clique de novo em Encaminhar.');
+        vv();if(!janAg())await fechaSel();
+        await ate(janAg,4000);vv();
+        if(!janAg()){
+          /* so botoes que claramente passam de tela; qualquer outro fica para a pessoa */
+          var bt=botCan(janEnc(),/^(continuar|pr[oó]ximo|avan[cç]ar)$/i).filter(function(x){return !x.disabled;});
+          if(bt.length===1)bt[0].click();
+          else say('Suporte Externo selecionado. Confirme na janela do Yoda; eu continuo quando abrir o Novo agendamento.');
+          await ate(janAg,180000);vv();
+          if(!janAg())throw new Error('A tela Novo agendamento não abriu.');
+        }
+      }
+    }
+    var cP=function(){return campoDe(janAg(),/tipos de problema/i);};
+    if(!await ate(cP,10000))throw new Error('Não achei a lista de tipos de problema no Novo agendamento.');
+    vv();say('Comparando a etiqueta com os problemas...');
+    var L=(await listaSel(cP,vv)).map(tx);
+    if(!L.length)throw new Error('O Yoda não mostrou a lista de problemas.');
+    var sv=mapaP()[nor(b.e)],n=nome||(L.indexOf(sv)>=0?sv:problema(b.e,L));
+    if(!n){await fechaSel();colProb=L.join(' | ');perg=L;return;}
+    /* trocou de problema: desmarca o que o painel tinha marcado */
+    if(ultProb&&ultProb!==n){
+      var sc=cP(),tem=sc&&qa('.ant-select-selection__choice',sc).some(function(x){return tx(q('.ant-select-selection__choice__content',x)||x)===ultProb;}),ov=tem&&opsAbertas().filter(function(x){return tx(x)===ultProb;})[0];
+      if(ov){toca(ov);await wait(200);vv();}
+    }
+    if(!await escolhe(cP,n,true)){await fechaSel();throw new Error('Não consegui marcar o problema '+n+'. Marque no Yoda.');}
+    await fechaSel();vv();
+    ultProb=n;if(nome)gravaP(b.e,nome);
+    say('Problema marcado: '+n+'. Confira e clique em Continuar no Yoda.');
+    caixaExt('Problema marcado',b.e+' = '+n,[btn('Trocar problema deste texto',function(){gravaP(b.e,'');perguntaP(b,L);})]);
+  }catch(e){if(e){say(e.message,1);if(vivo&&!/chamado aberto mudou/.test(e.message))oferece(b,'');}}
+  finally{bS.remove();rodando=false;trava(false);if(perg&&vivo)perguntaP(b,perg);}
+}
+function caixaExt(t,d,bts){var c=el('div','q'),z=el('div','r');c.append(el('b','',t),el('div','',d));z.append.apply(z,bts);c.append(z);xb.replaceChildren(c);return c;}
+/* sem nome equivalente: a pessoa escolhe uma vez e o painel lembra */
+function perguntaP(b,L){
+  var s=el('select'),l=el('label','','Todos os problemas'),z=comparaP(b.e,L).filter(function(x){return x.p>=.3;}).slice(0,5).map(function(x){return btn(x.t,function(){externo(b,x.t);});});
+  s.append(new Option('Escolher...',''));L.forEach(function(t){s.append(new Option(t,t));});s.onchange=function(){if(s.value)externo(b,s.value);};l.append(s);
+  caixaExt('Qual problema usar para "'+b.e+'"?','Escolha uma vez; o painel lembra nas próximas.',z).append(l);
+  say('Escolha o tipo de problema.');
+}
+function oferece(b,d){caixaExt('Suporte Externo: '+b.e,d,[btn('Encaminhar',function(){externo(b);},'m'),btn('Não encaminhar',function(){vigia++;xb.replaceChildren();})]);}
+/* o registro tem de ser enviado antes de encaminhar: espera ele aparecer nos eventos */
+async function esperaEnvio(b){
+  var v=vigia,k=chave(),alvoT=nor(b.m).slice(0,60);
+  function vezes(){return nor(tx(q('app-new-events-card'))).split(alvoT).length;}
+  function vazia(){var m=q('app-new-events-card .card-footer textarea');return !!m&&!m.value.trim();}
+  var n0=vezes();
+  oferece(b,'Revise e envie o registro. Depois disso, o encaminhamento abre sozinho.');
+  while(vivo&&v===vigia&&chave()===k){
+    await wait(1000);
+    if(!rodando&&v===vigia&&vazia()&&vezes()>n0){if(vivo&&chave()===k)externo(b);return;}
+  }
+  if(vivo&&v===vigia)xb.replaceChildren();
+}
+/* encaminhar sem inserir texto */
+function formExt(){
+  subRe('externo');
+  var c=el('div','q'),s=el('select'),l=el('label','','Etiqueta do atendimento'),z=el('div','r'),L=itens().filter(function(x){return x.x;}).sort(function(m,n){return m.e.localeCompare(n.e,'pt-BR');});
+  s.append(new Option('Escolher...',''));L.forEach(function(x,i){s.append(new Option(x.e,i));});l.append(s);
+  z.append(btn('Encaminhar',function(){if(s.value==='')say('Escolha a etiqueta.',1);else externo(L[s.value]);},'m'));
+  c.append(el('b','','Encaminhar para Suporte Externo'),el('div','','Envie o registro antes. O painel para no tipo de problema; a data fica com você.'),l,z);tb.replaceChildren(c);
 }
 /* cadastro manual: etiqueta, externo e mensagem */
 function formTexto(ed){
@@ -1569,7 +1688,7 @@ async function procede(k){
 }
 async function coletar(){
   var c;
-  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(colTag)c.t+='\n## ETIQUETAS DO YODA\n'+colTag;if(colDis)c.t+='\n## DISPOSITIVOS CONECTADOS\n'+colDis;if(colCan)c.t+='\n## OTIMIZAR CANAL COM ERRO\n'+colCan;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
+  try{c=coleta();if(colSin)c.t+='\n## CONSULTAR SINAL NAO RECONHECIDO\n'+colSin;if(colTag)c.t+='\n## ETIQUETAS DO YODA\n'+colTag;if(colProb)c.t+='\n## PROBLEMAS DO AGENDAMENTO\n'+colProb;if(colDis)c.t+='\n## DISPOSITIVOS CONECTADOS\n'+colDis;if(colCan)c.t+='\n## OTIMIZAR CANAL COM ERRO\n'+colCan;if(jGer)c.t+='\n## ULTIMA FALHA DE GERENCIA\n'+jGer;}catch(e){say('Erro ao coletar: '+e.message,1);return;}
   try{await navigator.clipboard.writeText(c.t);say('Tela copiada ('+c.t.length+' caracteres)'+(c.jan?'.':', mas não achei nenhuma janela aberta.')+' Confira se não sobrou dado de cliente antes de enviar.');}
   catch(e){say('O navegador bloqueou a cópia. Clique de novo em Coletar tela.',1);}
 }
