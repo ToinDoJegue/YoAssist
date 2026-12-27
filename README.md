@@ -66,7 +66,7 @@ Clicar em um texto marcado como externo (ou Preencher > Externo > Iniciar atendi
 - O que já foi enviado neste chamado não se repete. Qualquer falha para o fluxo e mostra as opções.
 - Pílula com rompimento na fibra: para antes de enviar e pergunta.
 - Problema: compara a etiqueta com a lista sem contar "Externo" e o que está entre parênteses. Sem equivalente claro, pergunta uma vez e lembra (`yoassist-problemas`).
-- Campo de baixo: recebe o que vem entre parênteses no problema (reparo físico, reparo rápido, serviço adicional). Se não houver opção igual, espera a pessoa escolher e segue quando o Continuar liberar.
+- Campo de baixo: recebe o que vem entre parênteses no problema (reparo físico, reparo rápido, serviço adicional). Se nenhuma opção ou mais de uma combinar, pergunta e aprende a escolha para aquele problema (`yoassist-tipos`), feita no painel ou direto no Yoda. Trocar campo de baixo faz perguntar de novo.
 - Aguardar chamado: marcado sozinho quando o texto, as etiquetas ou os eventos do chamado falam em valor (valor, 20 reais, R$ 20, em 3x, parcelado). R$ 0,00 e "sem valor" não contam. Pode ser mudado à mão.
 
 ## Coletar tela

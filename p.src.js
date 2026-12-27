@@ -922,6 +922,10 @@ function achaTipo(t,L){
   i=L.filter(function(x){var b=raizes(x);return a.length&&a.every(function(w){return b.indexOf(w)>=0;});});
   return i.length===1?i[0]:'';
 }
+/* aprendido: problema -> opcao do campo de baixo; '?' pergunta na proxima vez */
+var LT='yoassist-tipos';
+function mapaT(){try{return JSON.parse(localStorage.getItem(LT))||{};}catch(e){return {};}}
+function gravaT(n,v){var m=mapaT();m[nor(n)]=v;try{localStorage.setItem(LT,JSON.stringify(m));}catch(x){}}
 async function externo(b,nome){
   if(rodando){say('Espere a etapa atual terminar.',1);return;}
   vigia++;rodando=true;trava(true);xb.replaceChildren();
@@ -985,34 +989,47 @@ async function externo(b,nome){
     await fechaSel();vv();
     ultProb=n;if(nome)gravaP(b.e,nome);
     /* campo de baixo: tipo do servico, o que vem entre parenteses no problema */
-    var tp=tipoDe(n),pend='';
+    var tp=tipoDe(n),pend='',sab=mapaT()[nor(n)]||'',disse='';
+    function serve2(v){return !!v&&(disse?v===disse:sab==='?'?false:sab&&v===sab?true:!sab||!tp?!tp||!!achaTipo(tp,[v]):false);}
     function livre(){var x=botCan(janAg(),/^continuar$/i);return x.length===1&&!x[0].disabled?x[0]:null;}
     function c2(){var w=janAg(),c=cP();return w&&c?qa('nz-select',w).filter(function(x){return visivel(x)&&!c.contains(x)&&(c.compareDocumentPosition(x)&4);})[0]||null:null;}
     function valor2(){var x=c2();return x?tx(q('.ant-select-selection-selected-value,.ant-select-selection__choice__content',x)):'';}
     /* se o campo for de botoes ou opcoes soltas em vez de lista */
     function solto(){var w=janAg(),c=cP();return tp&&w&&c?folhas(w).filter(function(x){return nor(tx(x))===nor(tp)&&!c.contains(x)&&(c.compareDocumentPosition(x)&4);})[0]||null:null;}
-    if(tp){
-      await ate(function(){return c2()||solto();},livre()?1500:6000);vv();
+    {
+      await ate(function(){return c2()||solto();},livre()||!tp?1500:6000);vv();
       if(c2()){
         /* trocar o problema recria este campo: confere se a escolha ficou e repete */
-        for(var g=0;g<3;g++){
+        for(var g=0;g<4;g++){
           await wait(g?900:300);vv();
           if(!c2())await ate(c2,4000);
-          if(valor2()&&achaTipo(tp,[valor2()])){await wait(700);if(valor2()&&achaTipo(tp,[valor2()])){pend='';break;}continue;}
-          say('Selecionando '+tp+'...');
-          var t2='';
-          try{t2=achaTipo(tp,(await listaSel(c2,vv)).map(tx));}catch(x){vv();}
+          if(serve2(valor2())){await wait(700);if(serve2(valor2())){pend='';break;}continue;}
+          say('Selecionando '+(disse||(sab!=='?'&&sab)||tp||'o campo de baixo')+'...');
+          var t2='',L2=[];
+          try{L2=(await listaSel(c2,vv)).map(tx);}catch(x){vv();}
+          t2=L2.indexOf(disse)>=0?disse:sab==='?'?'':L2.indexOf(sab)>=0?sab:achaTipo(tp,L2);
+          if(!t2&&L2.length){
+            /* nenhuma ou mais de uma opcao: pergunta e aprende. Vale tambem escolher direto no Yoda */
+            await fechaSel();vv();
+            var v1=valor2(),ped='';
+            perguntaT(n,L2,tp,function(x){ped=x;});
+            await ate(function(){return ped||!cP()||(valor2()&&valor2()!==v1);},180000);vv();
+            if(!cP())break;
+            if(!ped&&!(valor2()&&valor2()!==v1)){pend='Nenhuma opção foi escolhida no campo de baixo.';break;}
+            disse=ped||valor2();gravaT(n,disse);xb.replaceChildren();g=0;
+            continue;
+          }
           if(t2){var o2=opsAbertas().filter(function(x){return tx(x)===t2;})[0];if(o2)toca(o2);await ate(function(){return valor2()===t2;},3000);}
           await fechaSel();vv();await wait(700);
           if(t2&&valor2()===t2){pend='';break;}
-          pend='Não consegui selecionar "'+tp+'" no campo de baixo.';
+          pend='Não consegui selecionar "'+(t2||tp)+'" no campo de baixo.';
         }
       }else if(solto()&&!livre()){toca(solto());await wait(300);}
     }
-    var bc=await ate(livre,pend?500:5000);vv();
+    var esc2=valor2(),bc=await ate(livre,pend?500:5000);vv();
     if(!bc||pend){
       say((pend||'O Continuar ainda não liberou.')+' Complete no Yoda; eu continuo quando o Continuar liberar.',1);
-      if(pend){var v0=valor2();await ate(function(){return !cP()||(valor2()&&valor2()!==v0&&livre());},180000);}
+      if(pend){var v0=valor2();await ate(function(){return !cP()||(valor2()&&valor2()!==v0&&livre());},180000);if(cP()&&valor2()&&valor2()!==v0){esc2=valor2();gravaT(n,esc2);}}
       else await ate(function(){return !cP()||livre();},180000);
       vv();bc=livre();
     }
@@ -1021,7 +1038,7 @@ async function externo(b,nome){
     bc.click();
     var foi=await ate(function(){return !cP();},10000);vv();
     say(foi?'Problema: '+n+'. Agora escolha a data no Yoda.':'Cliquei em Continuar, mas a tela não mudou. Confira no Yoda.',!foi);
-    caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){perguntaP(b,L);})]);
+    caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(esc2?' Campo de baixo: '+esc2+'.':'')+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){perguntaP(b,L);})].concat(esc2?[btn('Trocar campo de baixo',function(){gravaT(n,'?');if(cP())externo(b,n);else say('Certo. Na próxima vez com '+n+', eu pergunto.');})]:[]));
   }catch(e){if(e){say(e.message,1);if(vivo&&!/chamado aberto mudou/.test(e.message))oferece(b,'');}}
   finally{bS.remove();rodando=false;trava(false);if(perg&&vivo)perguntaP(b,perg);}
 }
@@ -1032,6 +1049,13 @@ function perguntaP(b,L){
   s.append(new Option('Escolher...',''));L.forEach(function(t){s.append(new Option(t,t));});s.onchange=function(){if(s.value)externo(b,s.value);};l.append(s);
   caixaExt('Qual problema usar para "'+b.e+'"?','Escolha uma vez; o painel lembra nas próximas.',z).append(l);
   say('Escolha o tipo de problema.');
+}
+/* os que combinam com o que esta entre parenteses vem primeiro */
+function perguntaT(n,L,tp,cb){
+  var a=raizes(tp),c=L.slice();c.sort(function(x,y){function p(t){return raizes(t).filter(function(w){return a.indexOf(w)>=0;}).length;}return p(y)-p(x)||L.indexOf(x)-L.indexOf(y);});
+  var bx=caixaExt('Campo de baixo: qual usar para "'+n+'"?','O painel aprende: na próxima vez, este problema usa a opção escolhida.',c.slice(0,8).map(function(t){return btn(t,function(){cb(t);});}));
+  if(c.length>8){var s=el('select'),l=el('label','','Outras opções');s.append(new Option('Escolher...',''));c.slice(8).forEach(function(t){s.append(new Option(t,t));});s.onchange=function(){if(s.value)cb(s.value);};l.append(s);bx.append(l);}
+  say('Escolha a opção do campo de baixo, aqui ou no Yoda.');
 }
 function oferece(b,d){caixaExt('Suporte Externo: '+b.e,d,[btn('Encaminhar',function(){externo(b);},'m'),btn('Não encaminhar',function(){vigia++;xb.replaceChildren();})]);}
 /* ---- Aguardar chamado: marcado sozinho quando o chamado fala em valor ---- */
