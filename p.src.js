@@ -142,8 +142,56 @@ function coleta(){
   return {t:L.join('\n'),jan:jan};
 }
 async function b64(u){
+  var g=fotos()[u];if(g)return g;
   var b=await (await fetch(u)).blob();
   return new Promise(function(k){var f=new FileReader();f.onload=function(){k(f.result);};f.readAsDataURL(b);});
+}
+/* foto do atendente: vem de outro site, que nao libera copia. Capturada da tela uma vez e guardada so neste navegador */
+var LF='yoassist-foto';
+function fotos(){try{return JSON.parse(localStorage.getItem(LF))||{};}catch(e){return {};}}
+function guardaFoto(u,d){var f=fotos(),k=Object.keys(f).filter(function(x){return x!==u;}).slice(-2),n={};k.forEach(function(x){n[x]=f[x];});n[u]=d;try{localStorage.setItem(LF,JSON.stringify(n));}catch(e){}memFoto=[u,d];}
+var memFoto=null;
+function avatar(){var c=q('app-attendance-header .protocol-number');c=c&&c.closest('.status-card');return c&&q('img',c);}
+/* true: a foto pode entrar no print; false: precisa capturar; null: o Yoda nao mostrou foto */
+async function temFoto(){
+  var i=avatar();if(!i)return null;
+  await until(function(){return i.complete;},5000);
+  if(!i.naturalWidth)return null;
+  var u=i.currentSrc||i.src;
+  if(fotos()[u])return true;
+  try{var b=await (await fetch(u,{cache:'reload'})).blob();if(!/^image\//.test(b.type))throw 0;await new Promise(function(k){var f=new FileReader();f.onload=function(){guardaFoto(u,f.result);k();};f.readAsDataURL(b);});return true;}
+  catch(e){return false;}
+}
+async function capturaFoto(){
+  var ms;
+  try{
+    ms=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:false,preferCurrentTab:true});
+    host.style.visibility='hidden';
+    var v=D.createElement('video');v.muted=true;v.srcObject=ms;await v.play();
+    var i=avatar();i.scrollIntoView({block:'center',behavior:'instant'});await wait(1000);
+    var b=i.getBoundingClientRect(),kx=v.videoWidth/innerWidth,ky=v.videoHeight/innerHeight,cs=getComputedStyle(i),bl=parseFloat(cs.borderLeftWidth)||0,bt=parseFloat(cs.borderTopWidth)||0;
+    if(Math.abs(kx/ky-1)>.03)throw new Error('escolha esta aba do Yoda');
+    if(D.elementFromPoint(b.left+b.width/2,b.top+b.height/2)!==i)throw new Error('sua foto está coberta por outra janela do Yoda');
+    var w=b.width-2*bl,h=b.height-2*bt,c=D.createElement('canvas');c.width=Math.round(w*kx);c.height=Math.round(h*ky);
+    c.getContext('2d').drawImage(v,(b.left+bl)*kx,(b.top+bt)*ky,w*kx,h*ky,0,0,c.width,c.height);
+    guardaFoto(i.currentSrc||i.src,c.toDataURL('image/png'));return '';
+  }catch(e){return e.name==='NotAllowedError'?'Captura não permitida.':'Não foi possível capturar: '+e.message+'.';}
+  finally{if(ms)ms.getTracks().forEach(function(t){t.stop();});host.style.visibility='';}
+}
+/* clica no simbolo de recarregar da pilula e espera o aviso abrir */
+async function abreAviso(segue){
+  var p=pilula(),b=p&&q('[aria-label="testarRota"]',p.P);
+  if(!b)return false;
+  say('Abrindo o aviso da pílula...');toca(b);
+  var fora=0,ab=0;
+  await until(function(){
+    if(!vivo||cancel)return true;
+    var x=pilula(),t=x&&tipoPilula(x);
+    /* durante o teste a cor pode mudar: so conta o que ficar parado */
+    if(t==='individual'&&x.aviso&&visivel(x.aviso)){fora=0;ab=ab||Date.now();return Date.now()-ab>=800;}
+    ab=0;if(x&&t!=='individual'){fora=fora||Date.now();return Date.now()-fora>=4000;}
+    fora=0;return false;},45000);
+  segue();return !!ab;
 }
 /* els: elementos a desenhar; medir: elementos que definem o recorte; box/off: lista rolada */
 async function desenha(els,medir,fundo,P,box,off,folga){
@@ -213,11 +261,12 @@ s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
 function say(m,e){s.textContent=m;s.className='s'+(e?' e':'');}
 var bI=btn('Iniciar análise',function(){analisa();},'m'),bX=btn('Cancelar envio',function(){cancel=true;}),bR=btn('Refazer e enviar',function(){envia(ultimo,true);}),
-  bP=btn('Enviar só a pílula',function(){soPilula=true;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar),bT=btn('Textos',function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}textos([]);tb.scrollIntoView({block:'start'});}),bV=btn('Parar re-verificação',function(){paraRev=true;});
+  bP=btn('Enviar só a pílula',function(){soPilula=true;}),bF=btn('Incluir minha foto',function(){if(!pedeFoto){pedeFoto=capturaFoto();querFoto=1;}},'m'),bG=btn('Enviar sem foto',function(){querFoto=2;}),bH=btn('Print hakuna',function(){envia('hk');}),bC=btn('Coletar tela',coletar),bT=btn('Textos',function(){if(rodando){say('Espere a etapa atual terminar.',1);return;}textos([]);tb.scrollIntoView({block:'start'});}),bV=btn('Parar re-verificação',function(){paraRev=true;});
 var paraRev=false;bV.hidden=true;
+var querFoto=0,pedeFoto=null;bF.hidden=bG.hidden=true;
 bX.hidden=bR.hidden=bP.hidden=inf.hidden=true;
 h.append(el('span','','YoAssist'),btn('Fechar',fechar));
-r.append(bI,bV,bR,bP,bX,bT,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);
+r.append(bF,bG,bI,bV,bR,bP,bX,bT,bH,bC);f.append(s,inf,lst,tb,th);bb.append(r);p.append(h,f,bb);sh.append(st,p);
 /* digitar no painel nao aciona atalhos do Yoda */
 ['keydown','keypress','keyup'].forEach(function(e){p.addEventListener(e,function(x){x.stopPropagation();});});
 D.body.appendChild(host);
@@ -259,18 +308,35 @@ async function modo(sel){var e=q(sel);if(e)return e;var b=q('#toggle_upload');if
 
 async function envia(tipo,forca){
   if(rodando)return;
-  var T=TIPOS[tipo],volta=foto(),duvida=false;
+  var T=TIPOS[tipo],volta=foto(),duvida=false,abriu=false;
   rodando=true;cancel=soPilula=false;ultimo=tipo;bR.hidden=true;bI.disabled=bH.disabled=true;bX.hidden=false;th.replaceChildren();
   var k=chave();
   function segue(){if(!vivo||cancel)throw new Error('Envio cancelado.');if(chave()!==k)throw new Error('O chamado aberto mudou. Nada foi enviado.');}
   try{
     if(!forca&&enviado(tipo))throw new Error('O print '+T.rotulo+' deste chamado já foi enviado. Para repetir, clique em Refazer e enviar.');
+    if(tipo==='rota'&&T.vale()&&!pilula().aviso)abriu=await abreAviso(segue);
     if(!T.pronto()){say(T.espera());bP.hidden=tipo!=='rota';}
     var pronto=await until(function(){return !vivo||cancel||chave()!==k||!T.vale()||T.pronto();},45000);
     bP.hidden=true;segue();
     if(!T.vale())throw new Error('A pílula não mostra mais rompimento individual. Nada foi enviado.');
     if(!pronto)throw new Error(T.falta()+' Nada foi enviado.');
-    if(tipo==='rota')mostra(pilula());
+    if(tipo==='rota'){
+      mostra(pilula());
+      if(await temFoto()===false){
+        querFoto=0;bF.hidden=bG.hidden=false;
+        say('O navegador bloqueia a cópia da sua foto. Clique em Incluir minha foto e permita compartilhar esta aba. Só precisa uma vez.');
+        while(true){
+          await until(function(){return querFoto||cancel||!vivo||chave()!==k;},120000);segue();
+          if(!querFoto)throw new Error('A foto não foi incluída. Nada foi enviado.');
+          if(querFoto===2)break;
+          querFoto=0;var ef=await pedeFoto;pedeFoto=null;segue();
+          if(!ef)break;
+          say(ef+' Tente de novo ou envie sem foto.',1);
+        }
+        bF.hidden=bG.hidden=true;
+        if(!T.pronto())throw new Error('O aviso da pílula fechou. Nada foi enviado.');
+      }
+    }
     await wait(300);segue();
     say('Gerando o print...');
     var blob=await T.faz(),file=new File([blob],nome(tipo),{type:'image/png'});segue();
@@ -290,7 +356,11 @@ async function envia(tipo,forca){
     else duvida=true,say('Envio acionado, mas nenhum evento novo apareceu. Confira no chamado antes de repetir.',1);
   }catch(e){say(e.message,1);}
   /* envio sem confirmacao: nao mexe no anexo, pode ainda estar subindo */
-  finally{try{await volta(duvida);}catch(e){}rodando=false;bX.hidden=bP.hidden=true;bR.hidden=bI.disabled=bH.disabled=false;}
+  finally{
+    bF.hidden=bG.hidden=true;
+    /* aviso aberto pelo painel: fecha como estava */
+    if(abriu&&chave()===k){var pa=pilula(),be=pa&&pa.aviso&&botCan(pa.aviso,/^entendido$/i);if(be&&be.length===1)be[0].click();}
+    try{await volta(duvida);}catch(e){}rodando=false;bX.hidden=bP.hidden=true;bR.hidden=bI.disabled=bH.disabled=false;}
 }
 function mostra(p){
   inf.hidden=false;inf.className='i '+p.cor;inf.replaceChildren(el('b','',p.t));
