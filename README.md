@@ -79,6 +79,12 @@ Clicar em um texto marcado como externo faz tudo, com ou sem análise antes:
 - Tipo de serviço: recebe o que vem entre parênteses no problema (reparo físico, reparo rápido, serviço adicional). Se nenhuma opção ou mais de uma combinar, pergunta e aprende a escolha para aquele problema (`yoassist-tipos`), feita no painel ou direto no Yoda. Trocar tipo de serviço faz perguntar de novo.
 - Aguardar chamado: marcado sozinho quando o texto, as etiquetas ou os eventos do chamado falam em valor (valor, 20 reais, R$ 20, em 3x, parcelado). R$ 0,00 e "sem valor" não contam. Pode ser mudado à mão.
 
+## Levar as alterações
+Engrenagem > Ajustes > Levar para outro computador ou passar para alguém.
+- Copiar favorito com minhas alterações: gera um favorito que leva junto Meus textos, etiquetas, problemas, tipos de serviço, prints e sugestões. No primeiro clique em outro navegador, carrega tudo uma vez; o que for mudado depois continua valendo.
+- Receber alterações: quem já usa o painel cola o favorito e clica em Carregar. O que chega vale no que for igual; o resto fica. Dá para desfazer.
+- Nada vai para este repositório. O favorito tem a chave dos textos: passar só para a equipe.
+
 ## Coletar tela
 Copia a estrutura das janelas abertas com os dados pessoais mascarados, para programar os próximos passos.
 

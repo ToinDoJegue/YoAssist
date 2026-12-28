@@ -377,7 +377,7 @@ function abre(x){
   if(agP!==protocolo()){agP=protocolo();agB=null;}
   subR='textos';pintaAg();textos();
 }
-function abreC(x){marca(nC,x);dProc.hidden=x!=='proc';dAj.hidden=x!=='aj';if(x==='aj')ajustes();}
+function abreC(x){marca(nC,x);dProc.hidden=x!=='proc';dAj.hidden=x!=='aj';if(x==='aj'){desfaz=null;ajustes();}}
 /* terminou: painel como em um atendimento novo. A mensagem fica alguns segundos */
 function zera(){
   vigia++;segueFx=null;agMan=agB=null;
@@ -974,10 +974,75 @@ function editaPrints(){
   }
   mostra2();c.append(el('div','','Clique para colocar ou remover. Vale nos próximos atendimentos com a etiqueta.'),bu,g);return c;
 }
-function ajustes(){
+/* ---- levar as alteracoes: vao dentro do favorito (dataset.c), sem arquivo e sem servidor ---- */
+var LC='yoassist-alteracoes';
+function guarda1(){return [['t',LM,'textos'],['e',LP,'etiquetas'],['p',LQ,'problemas'],['s',LT,'tipos de serviço'],['i',LI,'prints'],['g',LG,'sugestões']];}
+function leCfg(){var o={};guarda1().forEach(function(x){try{var v=JSON.parse(localStorage.getItem(x[1]));if(v&&Object.keys(v).length)o[x[0]]=v;}catch(e){}});return o;}
+function resumo(o){return guarda1().filter(function(x){return o[x[0]];}).map(function(x){return x[2]+' ('+Object.keys(o[x[0]]).length+')';}).join(', ');}
+function b64u(b){var t='';for(var i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function passa(b,F){return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new F('gzip'))).arrayBuffer());}
+async function codigo(o){return 'YA1.'+b64u(await passa(new TextEncoder().encode(JSON.stringify(o)),CompressionStream));}
+/* so aceita o formato conhecido; nada do codigo e executado */
+async function abreCod(t){
+  var m=String(t).match(/YA1\.([\w-]+)/);if(!m)throw new Error('Não achei alterações nesse texto. Cole o favorito inteiro.');
+  var o;
+  try{o=JSON.parse(new TextDecoder().decode(await passa(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),function(x){return x.charCodeAt(0);}),DecompressionStream)));}
+  catch(e){throw new Error('O código está incompleto. Copie o favorito de novo.');}
+  function txt(x){return typeof x==='string'&&x.length<200;}
+  function lista(x){return Array.isArray(x)?x.filter(txt):[];}
+  function mp(v,ok){var n={};if(v&&typeof v==='object'&&!Array.isArray(v))Object.keys(v).forEach(function(k){if(k!=='__proto__'&&txt(k)&&ok(v[k]))n[k]=v[k];});return n;}
+  o=o&&typeof o==='object'?o:{};
+  var g=mp(o.g,function(x){return x&&typeof x==='object';});Object.keys(g).forEach(function(k){g[k]={mais:lista(g[k].mais),menos:lista(g[k].menos)};});
+  var c={t:bom(o.t).map(function(x){return {e:x.e.slice(0,80),x:!!x.x,m:x.m};}),e:mp(o.e,function(x){return x===0||!!x&&txt(x.t);}),p:mp(o.p,txt),s:mp(o.s,txt),i:mp(o.i,function(x){return !!Object.getOwnPropertyDescriptor(PRT,x);}),g:g};
+  Object.keys(c).forEach(function(k){if(!Object.keys(c[k]).length)delete c[k];});
+  if(!Object.keys(c).length)throw new Error('Esse favorito não tem alterações.');
+  return {c:c,id:m[1].slice(-24)+m[1].length};
+}
+/* junta: o que chega vale no que for igual, o resto fica */
+function junta1(c){
+  var a=leCfg();
+  var tt=c.t&&meus().filter(function(x){return !c.t.some(function(y){return nor(y.e)===nor(x.e);});}).concat(c.t);
+  guarda1().forEach(function(x){if(c[x[0]])localStorage.setItem(x[1],JSON.stringify(x[0]==='t'?tt:Object.assign({},a[x[0]],c[x[0]])));});
+}
+function repinta(){sg.replaceChildren();pintaSug();if(subR)textos();}
+/* favorito com alteracoes: aplica uma vez; o que a pessoa mudar depois continua valendo */
+async function doFavorito(){
+  var t=CS&&CS.dataset.c;if(!t)return;
+  try{var x=await abreCod(t);if(localStorage.getItem(LC)===x.id)return;junta1(x.c);localStorage.setItem(LC,x.id);if(!vivo)return;repinta();if(!rodando)say('Alterações do favorito carregadas: '+resumo(x.c)+'.');}
+  catch(e){if(vivo&&!rodando)say('Alterações do favorito não carregadas: '+e.message,1);}
+}
+async function meuFavorito(){
+  if(!CS||!CS.dataset.k||!CS.integrity)throw new Error('Abra o painel pelo favorito para copiar.');
+  var c=await codigo(leCfg());
+  return {id:c.slice(4).slice(-24)+c.slice(4).length,u:"javascript:(d=>{let s=d.createElement('script');s.src='"+CS.src+"';s.integrity='"+CS.integrity+"';s.crossOrigin='';s.dataset.k='"+CS.dataset.k+"';s.dataset.c='"+c+"';s.onerror=()=>alert('YoAssist não carregou');d.head.append(s)})(document)"};
+}
+function levaCfg(){
+  var c=el('div','q'),o=leCfg(),tem=Object.keys(o).length,z=el('div','r'),i=el('textarea'),l=el('label','','Receber alterações: cole aqui o favorito'),z2=el('div','r'),ds=null;
+  c.append(el('div','',tem?'Suas alterações: '+resumo(o)+'.':'Você ainda não fez alterações.'));
+  if(tem){
+    z.append(btn('Copiar favorito com minhas alterações',async function(){
+      try{var f1=await meuFavorito();await navigator.clipboard.writeText(f1.u);localStorage.setItem(LC,f1.id);say('Favorito copiado. No outro computador, crie um favorito e cole no campo URL.');}
+      catch(e){say(/favorito para copiar/.test(e.message)?e.message:'O navegador bloqueou a cópia. Clique de novo.',1);}},'m'));
+    c.append(z,el('div','av','Passe só para quem é da equipe: ele tem a chave dos textos e os seus textos.'));
+  }
+  i.rows=3;i.placeholder='javascript:...';l.append(i);
+  z2.append(btn('Carregar',async function(){
+    try{
+      var x=await abreCod(i.value),an={};guarda1().forEach(function(y){an[y[1]]=localStorage.getItem(y[1]);});
+      junta1(x.c);localStorage.setItem(LC,x.id);repinta();ajustes('leva');say('Alterações carregadas: '+resumo(x.c)+'.');
+      desfaz=function(){Object.keys(an).forEach(function(k){if(an[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,an[k]);});desfaz=null;repinta();ajustes('leva');say('Carregamento desfeito.');};ajustes('leva');
+    }catch(e){say(e.message,1);}}));
+  if(desfaz)z2.append(btn('Desfazer',function(){desfaz();}));
+  c.append(l,z2);return c;
+}
+var desfaz=null;
+function ajustes(ab){
   dAj.replaceChildren();
   function sec1(t,e){var d=el('details','aj');d.append(el('summary','',t),e);dAj.append(d);return d;}
   var ap=el('div');listaMeus();formTag();formExt();aprendidas(ap);
+  var dl=sec1('Levar para outro computador ou passar para alguém',levaCfg());dl.open=ab==='leva';
+  /* conta de novo ao abrir: pode ter mudado aqui mesmo */
+  dl.firstChild.addEventListener('click',function(){if(!dl.open)dl.lastChild.replaceWith(levaCfg());});
   sec1('Prints de cada chamado',editaPrints());sec1('Meus textos',dMeus);sec1('Só adicionar etiqueta',dTag);sec1('Só encaminhar para externo',dExt);sec1('O que o painel aprendeu',ap);
   var dc=el('div','q'),zc=el('div','r');zc.append(bC);dc.append(el('div','','Copia a estrutura da tela para corrigir o YoAssist. Deixe aberta a janela com problema.'),zc);sec1('Coletar tela',dc);
 }
@@ -2070,7 +2135,7 @@ async function coletar(){
 }
 say('');
 abre((function(){try{return localStorage.getItem(LA)==='R'?'R':'A';}catch(e){return 'A';}})());
-buscaBase();
+buscaBase();doFavorito();
 (async function(){
   var u=protocolo();
   while(vivo){
