@@ -16,6 +16,7 @@ Minimizar deixa só a barra com o andamento. O painel reabre na última parte us
    - Vermelha, rompimento individual: print da pílula com o protocolo, anexa e envia (5 s para cancelar). Se o aviso estiver fechado, clica no símbolo de recarregar da pílula para abrir e fecha no fim. Imagens que o navegador não deixa copiar (foto do atendente, desenho do aviso) são capturadas da tela uma vez, com permissão, e guardadas só no navegador.
    - Vermelha, rompimento na fibra: só avisa.
    - Verde: segue para o hakuna.
+   - Nem verde nem vermelha (ex.: Erro da rota): registra o erro e segue para o hakuna. Se ainda estiver testando, espera até 20 s antes.
 2. **Hakuna (Resultados dos Testes)**
    - OLT em manutenção: avisa.
    - "Falha de ligação" em Estado da ONU: falha de energia, sem print e sem splitter.

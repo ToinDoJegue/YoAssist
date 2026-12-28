@@ -558,14 +558,15 @@ async function analisa(){
   var k=chave(),print=false,dg=null;
   try{
     say('1/3 Checando a pílula da rota...');
-    var pl=await firme(function(){var x=pilula();return x&&[[x.t,x.cor],x];},1000,20000,k);
+    var pl=await firme(function(){var x=pilula();return x&&[[x.t,x.cor],x,x.cor==='outro'&&/^(test|carreg|consult|verific|aguard|analis)/i.test(x.t)];},1000,20000,k)||pilula();
     if(!pl)throw new Error('A pílula da rota não carregou. Atualize o chamado e tente de novo.');
     mostra(pl);var t=tipoPilula(pl);
     if(t==='individual'){print=true;sugere(['individual']);}
     else if(t==='fibra'){item({st:'erro',t:'Rompimento na fibra',d:'Rota inoperante. Não precisa de print e o chamado não deve ir para o suporte externo.'});say('Análise concluída.');sugere(['fibra']);}
     else if(t==='vermelha'){item({st:'erro',t:'Pílula vermelha não reconhecida: '+pl.t,d:'Não é rompimento individual nem na fibra. Nenhum print foi enviado; confira no Yoda.'});say('Análise concluída.');sugere([]);}
-    else if(t==='outro'){item({st:'atencao',t:'Situação da rota não confirmada: '+pl.t,d:'A pílula não está verde nem vermelha. Teste a rota de novo no Yoda.'});say('Análise interrompida na pílula.',1);}
     else{
+      /* nem verde nem vermelha (ex.: "Erro da rota"): fica registrado e a analise segue */
+      if(t==='outro')item({st:'atencao',t:'Erro na pílula: '+pl.t,d:'A situação da rota não foi confirmada. A análise seguiu sem ela.'});
       say('2/3 Lendo o hakuna...');
       var ts=await leHk(k);
       var pend=!ts;if(pend)ts=testes();
@@ -1899,7 +1900,7 @@ async function procede(k){
     if(x.ok===false)throw new Error('O Yoda retornou erro em '+n+'. As próximas etapas não foram feitas.');
   }
   try{
-    var pl=pilula();if(!pl||pl.cor!=='verde')throw new Error('A pílula não está mais verde. Inicie a análise de novo.');
+    var pl=pilula();if(!pl||pl.cor==='vermelho')throw new Error(pl?'A pílula está vermelha: '+pl.t+'. Inicie a análise de novo.':'A pílula da rota sumiu. Inicie a análise de novo.');
     say('1/4 Reiniciando a ONU...');
     var x=await comando('Reiniciar',/Deseja realmente reiniciar a ONU\?/,k,segue);fase='Reiniciar ONU';fim('Reiniciar ONU',x);
     bN.hidden=false;
