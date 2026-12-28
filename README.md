@@ -6,7 +6,7 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
 ## Partes do painel
 
 - **Análise**: Completa (faz tudo), Por etapa (hakuna, sinal, splitter, gerência ou dispositivos conectados) e Procedimentos (reiniciar e ativar, otimizar canal).
-- **Preencher**: Textos (pesquisa e insere na mensagem), Etiqueta (só adiciona a etiqueta), Externo (encaminha) e Meus textos.
+- **Preencher**: Atender (um clique no texto faz o atendimento inteiro, externo ou interno) e Ajustes (Meus textos, só etiqueta, print dos externos e só encaminhar, o que o painel aprendeu).
 - **Prints**: print da pílula (qualquer pílula vermelha), print hakuna e Coletar tela.
 
 Minimizar deixa só a barra com o andamento. O painel reabre na última parte usada.
@@ -54,13 +54,19 @@ Só roda depois do clique no painel.
 Ao clicar em um texto, o painel insere a mensagem (sem enviar) e adiciona a etiqueta pelo botão + do chamado.
 - Pesquisa direto no campo Etiquetas pelo nome salvo no texto. A categoria só é usada se o Yoda não mostrar etiquetas, ou não liberar Concluir, sem ela.
 - Nome igual (sem contar acento, maiúscula, gênero e plural): adiciona direto. Senão, mostra os parecidos e pergunta.
-- Aprende: a etiqueta escolhida (ou achada sozinha) passa a ser sempre a daquele texto (`yoassist-etiquetas-mapa`). Só muda em Trocar etiqueta deste texto ou em Preencher > Etiqueta > Etiquetas aprendidas > Esquecer.
+- Aprende: a etiqueta escolhida (ou achada sozinha) passa a ser sempre a daquele texto (`yoassist-etiquetas-mapa`). Só muda em Trocar etiqueta deste texto ou em Preencher > Ajustes > O que o painel aprendeu > Etiquetas aprendidas > Esquecer.
 - Erro na etiqueta não desfaz o texto nem para o painel: mostra o motivo e "Tentar de novo".
 
+## Sugestões
+Aparecem na Análise e em Atender, com lupa, X (não sugerir mais) e + (sugerir sempre). O painel aprende por situação encontrada na análise (`yoassist-sugestoes`); sem análise, vale a lista geral. Voltar ao padrão: Preencher > Ajustes > O que o painel aprendeu.
+
+## Atendimento interno
+Clicar em um texto que não é externo: insere o registro, envia em Adicionar comentário (5 s para cancelar ou editar) e adiciona a etiqueta. Se o registro já foi enviado neste chamado, pergunta antes de repetir.
+
 ## Atendimento externo
-Clicar em um texto marcado como externo (ou Preencher > Externo > Iniciar atendimento) faz tudo, com ou sem análise antes:
+Clicar em um texto marcado como externo faz tudo, com ou sem análise antes:
 1. Insere e envia o registro (5 s para cancelar ou editar). Não envia sozinho se já havia um rascunho ou se o texto tem XXXX: espera a pessoa enviar e segue.
-2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para trocar em Preencher > Externo (`yoassist-prints`).
+2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para trocar em Preencher > Ajustes > Externo (`yoassist-prints`).
 3. Adiciona a etiqueta.
 4. Enviar > Aguardar chamado (se marcado) > Suporte Externo > Novo agendamento > tipo de problema > tipo de serviço > Continuar. A data fica com a pessoa.
 
