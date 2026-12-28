@@ -362,7 +362,7 @@ sec.R=el('div');sec.R.append(ag,xb,eb,tb);
 dProc.append(resC,grupo(tit('Etapas da análise'),fila(acao('Hakuna',function(){etapa('Lendo o hakuna...',eHakuna);}),acao('Sinal da ONU',function(){etapa('Consultando o sinal da ONU...',eSinal);}),acao('Splitter',function(){etapa('Consultando o splitter...',eSplitter);}),
     acao('Gerência do roteador',function(){etapa('Verificando a gerência do roteador...',eGer);}),acao('Dispositivos conectados',function(){etapa('Procurando o roteador...',eDis);}))),
   grupo(tit('Procedimentos'),el('p','','Mostra as etapas antes. Só começa em Iniciar procedimento.'),fila(acao('Reiniciar e ativar',function(){prepara(cxReinicia);}),acao('Otimizar canal',function(){prepara(cxCanal);}))),
-  grupo(tit('Prints'),el('p','','Gera o print, anexa no chamado e envia em 5 segundos.'),fila(bQ,bH)));
+  grupo(tit('Prints'),el('p','','Gera o print, anexa no chamado e envia em 3 segundos.'),fila(bQ,bH)));
 sec.C=el('div');sec.C.append(el('div','tc','Configurações'),nC,dProc,dAj);
 leva(resA);
 r.append(bF,bG,bV,bR,bP,bX);f.append(s,sec.A,sec.R,sec.C);bb.append(r);p.append(h,nv,f,bb);sh.append(st,p);
@@ -482,7 +482,7 @@ async function envia(tipo,forca,man){
     var dt=new DataTransfer();dt.items.add(file);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));
     var up=await until(function(){var b=q('#upload_button');return b&&!b.disabled?b:null;},3000);
     if(!up)throw new Error('O Yoda não liberou o botão de envio. Nada foi enviado.');
-    for(var n=5;n>0;n--){say('Enviando o print '+T.rotulo+' em '+n+'...');await wait(1000);segue();}
+    for(var n=man==='livre'?0:3;n>0;n--){say('Enviando o print '+T.rotulo+' em '+n+'...');await wait(1000);segue();}
     if(!T.vale())throw new Error(naoVale);
     if(!up.isConnected||up.disabled)throw new Error('O botão de envio do Yoda não está mais disponível.');
     var ev=function(){return qa('app-new-events-card nz-comment').length;},antes=ev();
@@ -715,6 +715,11 @@ function pintaSug(){
 }
 function textos(){tb.replaceChildren();pintaTxt=lista1(tb,true);}
 /* sugeridos com X, botao + e lupa. Devolve a funcao que redesenha sem perder o que foi digitado */
+function lupa(){
+  var N='http://www.w3.org/2000/svg',v=D.createElementNS(N,'svg'),d=D.createElementNS(N,'path');
+  v.setAttribute('viewBox','0 0 16 16');v.setAttribute('aria-hidden','true');d.setAttribute('d','M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2m3.6 8.6L14 14');v.append(d);
+  return v;
+}
 function lista1(onde,todas){
   var c=el('div','q'),t=el('b'),w=el('div','r'),vz=el('div'),g=el('div','res'),bu=el('div','bu'),i=el('input'),mais=false;onde.append(c);
   var bm=btn('+',function(){mais=!mais;if(!mais)i.value='';mostra1();i.focus();c.scrollIntoView({block:'start'});},'mm');bm.setAttribute('aria-label','Adicionar sugestão');bm.title='Adicionar sugestão';
@@ -732,10 +737,8 @@ function lista1(onde,todas){
       k.forEach(function(b){z.append(S.indexOf(b)>=0||S.some(function(y){return y.e===b.e;})?botTexto(b):ficha(b,true));});g.append(z);
     }else if(mais)g.append(el('div','','Pesquise a etiqueta e clique no + dela.'));
   }
-  var N='http://www.w3.org/2000/svg',v=D.createElementNS(N,'svg'),d=D.createElementNS(N,'path');
-  v.setAttribute('viewBox','0 0 16 16');v.setAttribute('aria-hidden','true');d.setAttribute('d','M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2m3.6 8.6L14 14');v.append(d);
   i.type='search';i.placeholder='Pesquisar etiqueta ou mensagem';i.setAttribute('aria-label','Pesquisar etiqueta ou mensagem');i.oninput=mostra1;
-  bu.append(v,i);
+  bu.append(lupa(),i);
   if(!base().length||erroBase)c.append(el('div','av',erroBase||(CS&&CS.dataset.k?'Carregando a base de textos...':'Este favorito não traz a base de textos. Use o favorito atualizado.')));
   c.append(t,bu,g,vz,w);
   if(todas){
@@ -949,11 +952,33 @@ function campoTag(rot,usa,ini,bt){
 function botsTag(t,N,usa){var z=el('div','r');parecidas(t,N).filter(function(x){return x.p>=.4;}).slice(0,6).forEach(function(v){z.append(btn(v.t,function(){usa(v.t);}));});return z;}
 /* por uma etiqueta sem inserir texto */
 var dTag=el('div'),dMeus=el('div'),dExt=el('div');
+/* liga e desliga os prints de cada etiqueta */
+function editaPrints(){
+  var c=el('div','q'),i=el('input'),g=el('div'),bu=el('div','bu');
+  i.type='search';i.placeholder='Pesquisar etiqueta';i.setAttribute('aria-label','Pesquisar etiqueta para mudar o print');i.oninput=mostra2;bu.append(lupa(),i);
+  function linha(b){
+    var d=el('div','ci'),z=el('div','r');
+    function pinta(){
+      var v=printDe0(b),on={rota:v==='rota'||v==='ambos',hk:v==='hk'||v==='ambos'};z.replaceChildren();
+      [['rota','Pílula'],['hk','Hakuna']].forEach(function(y){
+        var x=btn((on[y[0]]?'✓ ':'+ ')+y[1],function(){on[y[0]]=!on[y[0]];gravaI(b.e,on.rota&&on.hk?'ambos':on.rota?'rota':on.hk?'hk':'nenhum');pinta();say(b.e+': '+PRT[printDe0(b)].toLowerCase()+'.');},'c');
+        x.setAttribute('aria-pressed',on[y[0]]);x.setAttribute('aria-label',(on[y[0]]?'Remover ':'Colocar ')+y[1]+' em '+b.e);z.append(x);});
+      if(mapaI()[nor(b.e)])z.append(btn('Padrão',function(){gravaI(b.e,null);pinta();say(b.e+' voltou ao padrão: '+PRT[printDe0(b)].toLowerCase()+'.');}));
+    }
+    var t=el('b','',b.e);if(b.x)t.append(el('span','ex','Externo'));d.append(t,z);pinta();return d;
+  }
+  function mostra2(){
+    var p=nor(i.value).split(' ').filter(Boolean),L=itens().filter(function(b){var n=nor(b.e);return p.every(function(w){return n.indexOf(w)>=0;});})
+      .sort(function(a,b){return (b.x?1:0)-(a.x?1:0)||a.e.localeCompare(b.e,'pt-BR');});
+    g.replaceChildren();L.forEach(function(b){g.append(linha(b));});if(!L.length)g.append(el('div','','Nada encontrado.'));
+  }
+  mostra2();c.append(el('div','','Clique para colocar ou remover. Vale nos próximos atendimentos com a etiqueta.'),bu,g);return c;
+}
 function ajustes(){
   dAj.replaceChildren();
   function sec1(t,e){var d=el('details','aj');d.append(el('summary','',t),e);dAj.append(d);return d;}
   var ap=el('div');listaMeus();formTag();formExt();aprendidas(ap);
-  sec1('Meus textos',dMeus);sec1('Só adicionar etiqueta',dTag);sec1('Externo: print e só encaminhar',dExt);sec1('O que o painel aprendeu',ap);
+  sec1('Prints de cada chamado',editaPrints());sec1('Meus textos',dMeus);sec1('Só adicionar etiqueta',dTag);sec1('Só encaminhar para externo',dExt);sec1('O que o painel aprendeu',ap);
   var dc=el('div','q'),zc=el('div','r');zc.append(bC);dc.append(el('div','','Copia a estrutura da tela para corrigir o YoAssist. Deixe aberta a janela com problema.'),zc);sec1('Coletar tela',dc);
 }
 function formTag(t,N){
@@ -1210,7 +1235,8 @@ function ligada(e){return e.checked===true||e.getAttribute('aria-checked')==='tr
 var LI='yoassist-prints',segueFx=null,PRT={rota:'Pílula',hk:'Hakuna',ambos:'Pílula e hakuna',nenhum:'Sem print'};
 function solta1(){var g=segueFx;segueFx=null;if(g)g();}
 function mapaI(){try{return JSON.parse(localStorage.getItem(LI))||{};}catch(e){return {};}}
-function gravaI(e,v){var m=mapaI();m[nor(e)]=v;try{localStorage.setItem(LI,JSON.stringify(m));}catch(x){}}
+function gravaI(e,v){var m=mapaI();if(v===null)delete m[nor(e)];else m[nor(e)]=v;try{localStorage.setItem(LI,JSON.stringify(m));}catch(x){}}
+function printDe0(b){var v=mapaI()[nor(b.e)];return PRT[v]?v:b.x?printPadrao(b.e):'nenhum';}
 /* fibra, LOS e PON piscando: pilula. Sinal e gerencia: hakuna. PON apagada (energia), 5G e servicos: nenhum. A pessoa pode trocar */
 function printPadrao(e){
   var t=nor(e);
@@ -1219,8 +1245,9 @@ function printPadrao(e){
   if(/^(fibra (baixa|ressecada)|sinal irregular|sem gerencia|sem acesso|lentidao|quedas)/.test(t))return 'hk';
   return 'nenhum';
 }
-function printDe(e){
-  var v=mapaI()[nor(e)];if(PRT[v])return v;
+function printDe(b){
+  var e=b.e,v=mapaI()[nor(e)];if(PRT[v])return v;
+  if(!b.x)return 'nenhum';
   var d=printPadrao(e),p=pilula();
   /* rompimento individual sempre leva a pilula */
   return p&&tipoPilula(p)==='individual'&&d!=='rota'?(d==='hk'?'ambos':'rota'):d;
@@ -1234,7 +1261,7 @@ async function enviaTexto(m0){
   var k=chave(),p0=protocolo(),ed=false,res='',bE=btn('Editar antes',function(){ed=true;});r.append(bE);
   function segue(){if(!vivo)throw null;if(cancel)throw new Error('Envio cancelado. O texto ficou na mensagem.');if(chave()!==k||(protocolo()&&protocolo()!==p0))throw new Error('O chamado aberto mudou. Nada foi enviado.');}
   try{
-    for(var n=50;n>0;n--){
+    for(var n=30;n>0;n--){
       segue();var m=caixaMsg();if(!m)throw new Error('A caixa de mensagem sumiu. Nada foi enviado.');
       if(ed||m.value!==m0)return 'editar';
       say('Enviando o registro em '+Math.ceil(n/10)+'...');await wait(100);
@@ -1256,9 +1283,9 @@ async function enviaTexto(m0){
   return res;
 }
 function passos(b,at,d,bts){
-  var pr=b.x?printDe(b.e):'',c=caixaExt((b.x?'Atendimento externo: ':'Resolvido interno: ')+b.e,d||'',bts||[]),o=el('ol');
-  /* [numero do passo, texto]: o interno nao tem print nem encaminhamento */
-  (b.x?[[1,'Enviar o registro'],[2,pr==='nenhum'?'Sem print':'Enviar o print: '+PRT[pr].toLowerCase()],[3,'Adicionar a etiqueta'],[4,'Encaminhar para Suporte Externo']]:[[1,'Enviar o registro'],[3,'Adicionar a etiqueta']])
+  var pr=printDe(b),c=caixaExt((b.x?'Atendimento externo: ':'Resolvido interno: ')+b.e,d||'',bts||[]),o=el('ol');
+  /* [numero do passo, texto]: o interno nao tem encaminhamento, e so tem print se a pessoa puser nos Ajustes */
+  [[1,'Enviar o registro'],[2,pr==='nenhum'?(b.x?'Sem print':''):'Enviar o print: '+PRT[pr].toLowerCase()],[3,'Adicionar a etiqueta'],[4,b.x?'Encaminhar para Suporte Externo':'']].filter(function(y){return y[1];})
     .forEach(function(y){o.append(el('li',y[0]<at?'ok':y[0]===at?'ag2':'',y[1]));});
   c.insertBefore(o,c.lastChild);return c;
 }
@@ -1297,8 +1324,8 @@ async function atende(b,passo,livre){
     }
     enviado(kt,true);
   }
-  if(passo<=2&&b.x){
-    var pr=printDe(b.e),L=pr==='ambos'?['rota','hk']:pr==='nenhum'?[]:[pr];
+  if(passo<=2){
+    var pr=printDe(b),L=pr==='ambos'?['rota','hk']:pr==='nenhum'?[]:[pr];
     for(var i=0;i<L.length;i++){
       passos(b,2);
       if(enviado(L[i]))continue;
@@ -1331,14 +1358,12 @@ async function esperaEnvio(b,v,kt){
 }
 /* mesmo fluxo a partir da lista; ou so o encaminhamento */
 function formExt(){
-  var c=el('div','q'),s=el('select'),l=el('label','','Etiqueta do atendimento'),lp=el('label','','Print'),sp=el('select'),z=el('div','r'),L=itens().filter(function(x){return x.x;}).sort(function(m,n){return m.e.localeCompare(n.e,'pt-BR');});
+  var c=el('div','q'),s=el('select'),l=el('label','','Etiqueta do atendimento'),z=el('div','r'),L=itens().filter(function(x){return x.x;}).sort(function(m,n){return m.e.localeCompare(n.e,'pt-BR');});
   s.append(new Option('Escolher...',''));L.forEach(function(x,i){s.append(new Option(x.e,i));});l.append(s);
-  Object.keys(PRT).forEach(function(k){sp.append(new Option(PRT[k],k));});lp.append(sp);lp.hidden=true;
-  s.onchange=function(){agB=L[s.value]||null;lp.hidden=!agB;if(agB)sp.value=printDe(agB.e);pintaAg();};
-  sp.onchange=function(){gravaI(agB.e,sp.value);say('Print deste texto: '+PRT[sp.value]+'.');};
+  s.onchange=function(){agB=L[s.value]||null;pintaAg();};
   function com(f){return function(){if(s.value==='')say('Escolha a etiqueta.',1);else f(L[s.value]);};}
   z.append(btn('Só encaminhar',com(function(b){abre('R');agB=b;externo(b);}),'m'));
-  c.append(el('div','','Escolha a etiqueta para mudar o print dela, ou para encaminhar sem enviar registro.'),l,lp,z);dExt.replaceChildren(c);
+  c.append(el('div','','Abre o agendamento sem enviar registro, print ou etiqueta.'),l,z);dExt.replaceChildren(c);
 }
 /* cadastro manual: etiqueta, externo e mensagem */
 function formTexto(ed){

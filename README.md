@@ -8,7 +8,7 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
 - **Análise**: só o botão Iniciar análise e, depois, os resultados.
 - **Preencher**: Aguardar chamado, pesquisa, sugestões e todas as etiquetas. Um clique no texto faz o atendimento inteiro, externo ou interno.
 - **Engrenagem > Processos individuais**: etapas da análise (hakuna, sinal, splitter, gerência, dispositivos conectados), procedimentos (reiniciar e ativar, otimizar canal) e prints (pílula e hakuna).
-- **Engrenagem > Ajustes**: Meus textos, só etiqueta, print dos externos e só encaminhar, o que o painel aprendeu e Coletar tela.
+- **Engrenagem > Ajustes**: prints de cada chamado, Meus textos, só etiqueta, só encaminhar, o que o painel aprendeu e Coletar tela.
 
 No topo: engrenagem, _ (minimizar, deixa só a barra com o andamento) e X (fechar). O painel reabre na última aba usada.
 
@@ -16,7 +16,7 @@ O painel zera sozinho quando o atendimento interno termina, quando a janela do a
 
 ## Iniciar análise
 1. **Pílula da rota**
-   - Vermelha, rompimento individual: print da pílula com o protocolo, anexa e envia (5 s para cancelar). Se o aviso estiver fechado, clica no símbolo de recarregar da pílula para abrir e fecha no fim. Imagens que o navegador não deixa copiar (foto do atendente, desenho do aviso) são capturadas da tela uma vez, com permissão, e guardadas só no navegador.
+   - Vermelha, rompimento individual: print da pílula com o protocolo, anexa e envia (3 s para cancelar). Se o aviso estiver fechado, clica no símbolo de recarregar da pílula para abrir e fecha no fim. Imagens que o navegador não deixa copiar (foto do atendente, desenho do aviso) são capturadas da tela uma vez, com permissão, e guardadas só no navegador.
    - Vermelha, rompimento na fibra: só avisa.
    - Verde: segue para o hakuna.
    - Nem verde nem vermelha (ex.: Erro da rota): registra o erro e segue para o hakuna. Se ainda estiver testando, espera até 20 s antes.
@@ -64,12 +64,12 @@ Ao clicar em um texto, o painel insere a mensagem (sem enviar) e adiciona a etiq
 Aparecem na Análise e em Preencher, com lupa, X (não sugerir mais) e + (sugerir sempre). O painel aprende por situação encontrada na análise (`yoassist-sugestoes`); sem análise, vale a lista geral. Voltar ao padrão: Engrenagem > Ajustes > O que o painel aprendeu.
 
 ## Atendimento interno
-Clicar em um texto que não é externo: insere o registro, envia em Adicionar comentário (5 s para cancelar ou editar) e adiciona a etiqueta. Se o registro já foi enviado neste chamado, pergunta antes de repetir.
+Clicar em um texto que não é externo: insere o registro, envia em Adicionar comentário (3 s para cancelar ou editar) e adiciona a etiqueta. Se o registro já foi enviado neste chamado, pergunta antes de repetir.
 
 ## Atendimento externo
 Clicar em um texto marcado como externo faz tudo, com ou sem análise antes:
-1. Insere e envia o registro (5 s para cancelar ou editar). Não envia sozinho se já havia um rascunho ou se o texto tem XXXX: espera a pessoa enviar e segue.
-2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para trocar em Engrenagem > Ajustes > Externo (`yoassist-prints`).
+1. Insere e envia o registro (3 s para cancelar ou editar). Não envia sozinho se já havia um rascunho ou se o texto tem XXXX: espera a pessoa enviar e segue.
+2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para mudar em Engrenagem > Ajustes > Prints de cada chamado (`yoassist-prints`), também nas etiquetas internas.
 3. Adiciona a etiqueta.
 4. Enviar > Aguardar chamado (se marcado) > Suporte Externo > Novo agendamento > tipo de problema > tipo de serviço > Continuar. A data fica com a pessoa.
 
