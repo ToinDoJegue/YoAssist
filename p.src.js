@@ -97,7 +97,7 @@ function diagnostico(ts){
   return {passo:passo,itens:its,estado:est,los:los,semSinalItens:segs,irregular:!!lido&&ruim(sg),olt:its.some(function(x){return x.t==='OLT em manutenção';})};
 }
 /* coletor: estrutura das telas abertas, com dados pessoais mascarados */
-var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok novo agendamento encaminhar chamado aguardar para suporte externo quais são os tipos problemas serviço revisão continuar enviar'.split(' ');
+var VOC='onu olt cpe mac ip ipv4 ipv6 lan wan wifi ssid rx tx dbm pon gpon ghz mhz los tl1 vlan vlans rota ativa inativa inoperante sinal sem com bom ruim online offline ativo inativo ativar reiniciar reconfigurar trocar alterna modo consultar checar spliter splitter porta portas cliente clientes contrato status estado resultado obtido esperado erro falha energia manutenção manutencao desligada desligado canal canais otimizar otimização largura banda potência potencia automático automatico roteador dispositivo dispositivos conectado conectados desconectado interface nome número numero de do da dos das série serie serial hostname fabricante modelo versão uptime temperatura distância distancia última ultima visita data hora atualizar atualizado sucesso sim não nao nenhum nenhuma todos todas local remoto caixa cto informações configurações rede senha usuário bridge router deseja realmente cancelar confirmar salvar fechar aplicar ok novo agendamento encaminhar chamado aguardar para suporte externo quais são os tipos problemas qual tipo selecione um serviço revisão continuar enviar'.split(' ');
 function coleta(so){
   var al={},n={mac:0,sn:0};
   function ap(t,k){k=k.toUpperCase();if(!al[k])al[k]=t+(++n[t]);return '['+al[k]+']';}
@@ -138,7 +138,9 @@ function coleta(so){
   if(so)return {t:'## TELA\n'+anda(so)};
   qa('.cdk-overlay-container .cdk-overlay-pane,.cdk-overlay-container .ant-modal,.cdk-overlay-container .ant-drawer,nz-modal-container,.ant-modal,.ant-drawer-content,nz-message-container,nz-notification-container')
     .filter(function(e,i,a){return serve(e)&&tx(e)&&!a.some(function(o){return o!==e&&o.contains(e);});}).forEach(function(e){L.push('## JANELA',anda(e));});
+  [janEnc(),janAg()].forEach(function(e){if(e&&!qa('.ant-modal,.ant-drawer-content').some(function(o){return o===e||o.contains(e)||e.contains(o);}))L.push('## JANELA DO CHAMADO',anda(e));});
   var jan=L.length>1;
+  if(passosV.length)L.push('## PASSOS DO PAINEL',passosV.map(function(x){return mk(x,true);}).join('\n'));
   ['.fiber-card','brisanet-config-report'].forEach(function(x){var e=q(x);if(e)L.push('## '+x,anda(e,x==='brisanet-config-report'));});
   return {t:L.join('\n'),jan:jan};
 }
@@ -321,7 +323,8 @@ st.textContent=':host{all:initial}*{box-sizing:border-box;font-family:system-ui,
 var p=el('div','p'),h=el('div','h'),f=el('div','f'),bb=el('div','b'),s=el('div','s'),hs=el('span','hs'),xb=el('div'),ag=el('label','ag'),sg=el('div'),nv=el('div','n'),so=false,th=el('div'),inf=el('div','i'),lst=el('div'),tb=el('div'),eb=el('div'),r=el('div','r');
 s.setAttribute('role','status');
 function btn(t,fn,c){var b=el('button',c||'',t);b.type='button';b.onclick=fn;return b;}
-function say(m,e){if(so)m=m.replace(/^3\/3 /,'');s.textContent=hs.textContent=m;s.className='s'+(e?' e':'');}
+var passosV=[];
+function say(m,e){if(m&&m!==passosV[passosV.length-1]&&!/ em \d\.\.\.$|\d+ s$/.test(m)){passosV.push(m);if(passosV.length>40)passosV.shift();}if(so)m=m.replace(/^3\/3 /,'');s.textContent=hs.textContent=m;s.className='s'+(e?' e':'');}
 var bI=btn('Iniciar análise',function(){analisa();},'m'),bX=btn('Cancelar envio',function(){cancel=true;}),bR=btn('Refazer e enviar',function(){envia(ultimo,true,ultMan);},'rf'),
   bP=btn('Enviar só a pílula',function(){soPilula=true;}),bF=btn('Incluir imagens',function(){if(!pedeFoto&&semCopia.length){pedeFoto=capturaImagens(semCopia);querFoto=1;}},'m'),bG=btn('Enviar sem imagens',function(){querFoto=2;}),bH=btn('Print hakuna',function(){envia('hk');}),bQ=btn('Print da pílula',function(){envia('rota',false,true);}),bC=btn('Coletar tela',coletar),bV=btn('Parar re-verificação',function(){paraRev=true;});
 var paraRev=false;bV.hidden=true;
@@ -704,10 +707,26 @@ async function fechaTag(){
   await until(function(){return !janelaTag();},3000);
 }
 /* abre uma lista e espera parar de crescer; difere: lista anterior, para nao ler opcoes velhas */
+async function abreSel(pega){
+  function aberto(){var s=pega();return qa('.ant-select-dropdown').some(visivel)||!!(s&&/ant-select-open/.test(s.className));}
+  function rato(e){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(t){e.dispatchEvent(new (/^p/.test(t)?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true,view:window,button:0}));});}
+  var como=[
+    function(s){toca(q('.ant-select-selection',s)||s);},
+    function(s){var a=q('.ant-select-arrow',s);if(a)toca(q('svg,i',a)||a);},
+    function(s){rato(q('.ant-select-arrow',s)||q('.ant-select-selection',s)||s);},
+    function(s){var f=q('.ant-select-selection',s)||s;f.focus&&f.focus();f.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',code:'ArrowDown',keyCode:40,which:40,bubbles:true,cancelable:true}));},
+    function(s){toca(s);}];
+  await until(function(){var s=pega();return !s||!/ant-select-disabled/.test(s.className);},8000);
+  for(var i=0;i<como.length;i++){
+    var s=pega();if(!s)return false;
+    como[i](s);if(await until(aberto,1200))return true;
+  }
+  return false;
+}
 async function listaSel(id,vv,difere){
   await fechaSel();
   var fn=typeof id==='function',s=fn?id():selTag(id);if(!s)throw new Error(fn?'A janela do Yoda fechou.':'A janela Adicionar etiquetas fechou.');
-  toca(q('.ant-select-selection',s)||s);
+  await abreSel(function(){return fn?id():selTag(id);});vv();
   var ant='',desde=Date.now(),t0=Date.now(),n=0;
   await until(function(){
     var o=opsAbertas(),a=o.map(tx).join('|');
@@ -927,6 +946,7 @@ function achaTipo(t,L){
 var LT='yoassist-tipos';
 function mapaT(){try{return JSON.parse(localStorage.getItem(LT))||{};}catch(e){return {};}}
 function gravaT(n,v){var m=mapaT();m[nor(n)]=v;try{localStorage.setItem(LT,JSON.stringify(m));}catch(x){}}
+function marcados(){var c=campoDe(janAg(),/tipos de problema/i);return c?qa('.ant-select-selection__choice',c).map(function(x){return tx(q('.ant-select-selection__choice__content',x)||x);}).filter(Boolean):[];}
 async function externo(b,nome){
   if(rodando){say('Espere a etapa atual terminar.',1);return;}
   vigia++;rodando=true;trava(true);xb.replaceChildren();
@@ -979,7 +999,7 @@ async function externo(b,nome){
     vv();say('Comparando a etiqueta com os problemas...');
     var L=(await listaSel(cP,vv)).map(tx);
     if(!L.length)throw new Error('O Yoda não mostrou a lista de problemas.');
-    var sv=mapaP()[nor(b.e)],n=nome||(L.indexOf(sv)>=0?sv:problema(b.e,L));
+    var sv=mapaP()[nor(b.e)],jm=marcados().filter(function(x){return L.indexOf(x)>=0;})[0],n=nome||jm||(L.indexOf(sv)>=0?sv:problema(b.e,L));
     if(!n){await fechaSel();colProb=L.join(' | ');perg=L;return;}
     /* trocou de problema: desmarca o que o painel tinha marcado */
     if(ultProb&&ultProb!==n){
@@ -993,19 +1013,19 @@ async function externo(b,nome){
     var tp=tipoDe(n),pend='',sab=mapaT()[nor(n)]||'',disse='';
     function serve2(v){return !!v&&(disse?v===disse:sab==='?'?false:sab&&v===sab?true:!sab||!tp?!tp||!!achaTipo(tp,[v]):false);}
     function livre(){var x=botCan(janAg(),/^continuar$/i);return x.length===1&&!x[0].disabled?x[0]:null;}
-    function c2(){var w=janAg(),c=cP();return w&&c?qa('nz-select',w).filter(function(x){return visivel(x)&&!c.contains(x)&&(c.compareDocumentPosition(x)&4);})[0]||null:null;}
+    function c2(){var w=janAg(),c=cP(),y=w&&campoDe(w,/tipo de servi[cç]o/i);return y&&y!==c?y:w&&c?qa('nz-select',w).filter(function(x){return visivel(x)&&!c.contains(x)&&(c.compareDocumentPosition(x)&4);})[0]||null:null;}
     function valor2(){var x=c2();return x?tx(q('.ant-select-selection-selected-value,.ant-select-selection__choice__content',x)):'';}
     /* se o campo for de botoes ou opcoes soltas em vez de lista */
     function solto(){var w=janAg(),c=cP();return tp&&w&&c?folhas(w).filter(function(x){return nor(tx(x))===nor(tp)&&!c.contains(x)&&(c.compareDocumentPosition(x)&4);})[0]||null:null;}
     {
-      await ate(function(){return c2()||solto();},livre()||!tp?1500:6000);vv();
+      await ate(function(){return c2()||solto();},livre()?1500:!tp?4000:10000);vv();
       if(c2()){
         /* trocar o problema recria este campo: confere se a escolha ficou e repete */
         for(var g=0;g<4;g++){
           await wait(g?900:300);vv();
           if(!c2())await ate(c2,4000);
           if(serve2(valor2())){await wait(700);if(serve2(valor2())){pend='';break;}continue;}
-          say('Selecionando '+(disse||(sab!=='?'&&sab)||tp||'o campo de baixo')+'...');
+          say('Selecionando '+(disse||(sab!=='?'&&sab)||tp||'o tipo de serviço')+'...');
           var t2='',L2=[];
           try{L2=(await listaSel(c2,vv)).map(tx);}catch(x){vv();}
           t2=L2.indexOf(disse)>=0?disse:sab==='?'?'':L2.indexOf(sab)>=0?sab:achaTipo(tp,L2);
@@ -1016,14 +1036,14 @@ async function externo(b,nome){
             perguntaT(n,L2,tp,function(x){ped=x;});
             await ate(function(){return ped||!cP()||(valor2()&&valor2()!==v1);},180000);vv();
             if(!cP())break;
-            if(!ped&&!(valor2()&&valor2()!==v1)){pend='Nenhuma opção foi escolhida no campo de baixo.';break;}
+            if(!ped&&!(valor2()&&valor2()!==v1)){pend='Nenhum tipo de serviço foi escolhido.';break;}
             disse=ped||valor2();gravaT(n,disse);xb.replaceChildren();g=0;
             continue;
           }
           if(t2){var o2=opsAbertas().filter(function(x){return tx(x)===t2;})[0];if(o2)toca(o2);await ate(function(){return valor2()===t2;},3000);}
           await fechaSel();vv();await wait(700);
           if(t2&&valor2()===t2){pend='';break;}
-          pend='Não consegui selecionar "'+(t2||tp)+'" no campo de baixo.';
+          pend=L2.length?'Não consegui selecionar "'+(t2||tp)+'" no tipo de serviço.':'O Yoda não mostrou a lista de tipos de serviço.';
         }
       }else if(solto()&&!livre()){toca(solto());await wait(300);}
     }
@@ -1039,24 +1059,39 @@ async function externo(b,nome){
     bc.click();
     var foi=await ate(function(){return !cP();},10000);vv();
     say(foi?'Problema: '+n+'. Agora escolha a data no Yoda.':'Cliquei em Continuar, mas a tela não mudou. Confira no Yoda.',!foi);
-    caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(esc2?' Campo de baixo: '+esc2+'.':'')+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){perguntaP(b,L);})].concat(esc2?[btn('Trocar campo de baixo',function(){gravaT(n,'?');if(cP())externo(b,n);else say('Certo. Na próxima vez com '+n+', eu pergunto.');})]:[]));
+    caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(esc2?' Serviço: '+esc2+'.':'')+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){perguntaP(b,L);})].concat(esc2?[btn('Trocar tipo de serviço',function(){gravaT(n,'?');if(cP())externo(b,n);else say('Certo. Na próxima vez com '+n+', eu pergunto.');})]:[]));
   }catch(e){if(e){say(e.message,1);if(vivo&&!/chamado aberto mudou/.test(e.message))oferece(b,'');}}
   finally{bS.remove();rodando=false;trava(false);if(perg&&vivo)perguntaP(b,perg);}
 }
 function caixaExt(t,d,bts){var c=el('div','q'),z=el('div','r');c.append(el('b','',t),el('div','',d));z.append.apply(z,bts);c.append(z);xb.replaceChildren(c);return c;}
+/* a pessoa marcou o problema direto no Yoda: aprende e segue para o tipo de servico */
+async function olhaP(b,L){
+  var v=vigia,ini=marcados().join('|'),ant='',desde=0;
+  while(vivo&&v===vigia&&janAg()){
+    await wait(200);
+    var m=marcados(),a=m.join('|');
+    if(a!==ant||qa('.ant-select-dropdown').some(visivel)){ant=a;desde=Date.now();continue;}
+    if(a&&a!==ini&&!rodando&&Date.now()-desde>=600){
+      var novo=m.filter(function(x){return ini.split('|').indexOf(x)<0;})[0]||m[0];
+      if(v===vigia&&L.indexOf(novo)>=0)externo(b,novo);
+      return;
+    }
+  }
+}
 /* sem nome equivalente: a pessoa escolhe uma vez e o painel lembra */
 function perguntaP(b,L){
   var s=el('select'),l=el('label','','Todos os problemas'),z=comparaP(b.e,L).filter(function(x){return x.p>=.3;}).slice(0,5).map(function(x){return btn(x.t,function(){externo(b,x.t);});});
   s.append(new Option('Escolher...',''));L.forEach(function(t){s.append(new Option(t,t));});s.onchange=function(){if(s.value)externo(b,s.value);};l.append(s);
   caixaExt('Qual problema usar para "'+b.e+'"?','Escolha uma vez; o painel lembra nas próximas.',z).append(l);
-  say('Escolha o tipo de problema.');
+  say('Escolha o tipo de problema, aqui ou no Yoda.');
+  olhaP(b,L);
 }
 /* os que combinam com o que esta entre parenteses vem primeiro */
 function perguntaT(n,L,tp,cb){
   var a=raizes(tp),c=L.slice();c.sort(function(x,y){function p(t){return raizes(t).filter(function(w){return a.indexOf(w)>=0;}).length;}return p(y)-p(x)||L.indexOf(x)-L.indexOf(y);});
-  var bx=caixaExt('Campo de baixo: qual usar para "'+n+'"?','O painel aprende: na próxima vez, este problema usa a opção escolhida.',c.slice(0,8).map(function(t){return btn(t,function(){cb(t);});}));
+  var bx=caixaExt('Tipo de serviço: qual usar para "'+n+'"?','O painel aprende: na próxima vez, este problema usa a opção escolhida.',c.slice(0,8).map(function(t){return btn(t,function(){cb(t);});}));
   if(c.length>8){var s=el('select'),l=el('label','','Outras opções');s.append(new Option('Escolher...',''));c.slice(8).forEach(function(t){s.append(new Option(t,t));});s.onchange=function(){if(s.value)cb(s.value);};l.append(s);bx.append(l);}
-  say('Escolha a opção do campo de baixo, aqui ou no Yoda.');
+  say('Escolha o tipo de serviço, aqui ou no Yoda.');
 }
 function oferece(b,d){caixaExt('Suporte Externo: '+b.e,d,[btn('Encaminhar',function(){externo(b);},'m'),btn('Não encaminhar',function(){vigia++;xb.replaceChildren();})]);}
 /* ---- Aguardar chamado: marcado sozinho quando o chamado fala em valor ---- */

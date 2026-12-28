@@ -62,12 +62,12 @@ Clicar em um texto marcado como externo (ou Preencher > Externo > Iniciar atendi
 1. Insere e envia o registro (5 s para cancelar ou editar). Não envia sozinho se já havia um rascunho ou se o texto tem XXXX: espera a pessoa enviar e segue.
 2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para trocar em Preencher > Externo (`yoassist-prints`).
 3. Adiciona a etiqueta.
-4. Enviar > Aguardar chamado (se marcado) > Suporte Externo > Novo agendamento > tipo de problema > campo de baixo > Continuar. A data fica com a pessoa.
+4. Enviar > Aguardar chamado (se marcado) > Suporte Externo > Novo agendamento > tipo de problema > tipo de serviço > Continuar. A data fica com a pessoa.
 
 - O que já foi enviado neste chamado não se repete. Qualquer falha para o fluxo e mostra as opções.
 - Pílula com rompimento na fibra: para antes de enviar e pergunta.
-- Problema: compara a etiqueta com a lista sem contar "Externo" e o que está entre parênteses. Sem equivalente claro, pergunta uma vez e lembra (`yoassist-problemas`).
-- Campo de baixo: recebe o que vem entre parênteses no problema (reparo físico, reparo rápido, serviço adicional). Se nenhuma opção ou mais de uma combinar, pergunta e aprende a escolha para aquele problema (`yoassist-tipos`), feita no painel ou direto no Yoda. Trocar campo de baixo faz perguntar de novo.
+- Problema: compara a etiqueta com a lista sem contar "Externo" e o que está entre parênteses. Sem equivalente claro, pergunta uma vez e lembra (`yoassist-problemas`). Dá para responder no painel ou marcar direto no Yoda: ao fechar a lista, o painel segue para o tipo de serviço.
+- Tipo de serviço: recebe o que vem entre parênteses no problema (reparo físico, reparo rápido, serviço adicional). Se nenhuma opção ou mais de uma combinar, pergunta e aprende a escolha para aquele problema (`yoassist-tipos`), feita no painel ou direto no Yoda. Trocar tipo de serviço faz perguntar de novo.
 - Aguardar chamado: marcado sozinho quando o texto, as etiquetas ou os eventos do chamado falam em valor (valor, 20 reais, R$ 20, em 3x, parcelado). R$ 0,00 e "sem valor" não contam. Pode ser mudado à mão.
 
 ## Coletar tela
