@@ -8,7 +8,7 @@ Bookmarklet de apoio aos chamados do Yoda. Abre um painel móvel; a posição e 
 - **Análise**: só o botão Iniciar análise e, depois, os resultados.
 - **Preencher**: Aguardar chamado, pesquisa, sugestões e todas as etiquetas. Um clique no texto faz o atendimento inteiro, externo ou interno.
 - **Engrenagem > Processos individuais**: etapas da análise (hakuna, sinal, splitter, gerência, dispositivos conectados), procedimentos (reiniciar e ativar, otimizar canal) e prints (pílula e hakuna).
-- **Engrenagem > Ajustes**: prints de cada chamado, Meus textos, só etiqueta, só encaminhar, o que o painel aprendeu e Coletar tela.
+- **Engrenagem > Ajustes**: Editar chamados, levar para outro computador, só etiqueta, só encaminhar, o que o painel aprendeu e Coletar tela.
 
 No topo: engrenagem, _ (minimizar, deixa só a barra com o andamento) e X (fechar). O painel reabre na última aba usada.
 
@@ -60,6 +60,13 @@ Ao clicar em um texto, o painel insere a mensagem (sem enviar) e adiciona a etiq
 - Aprende: a etiqueta escolhida (ou achada sozinha) passa a ser sempre a daquele texto (`yoassist-etiquetas-mapa`). Só muda em Trocar etiqueta deste texto ou em Engrenagem > Ajustes > O que o painel aprendeu > Etiquetas aprendidas > Esquecer.
 - Erro na etiqueta não desfaz o texto nem para o painel: mostra o motivo e "Tentar de novo".
 
+## Editar chamados
+Engrenagem > Ajustes > Abrir editor. Janela maior com lista, pesquisa e Novo chamado. Em cada um: nome da etiqueta, mensagem, externo ou interno, tipo de problema, tipo de serviço, prints, etiqueta no Yoda (se tiver outro nome) e não pôr etiqueta.
+- Grava nos mesmos lugares em que o painel aprende: o que for escolhido na abertura da O.S. aparece aqui, e o que for editado aqui vale lá.
+- Tipo de problema e de serviço aceitam nome aproximado e sugerem os que o painel já viu no Yoda (`yoassist-listas`). Vazio: automático ou pergunta. Se o problema definido não existir na lista do Yoda, o painel pergunta.
+- Tipo de serviço definido na etiqueta (`yoassist-servicos`) vale antes do aprendido por problema.
+- Texto da base alterado ou renomeado fica só no navegador (`yoassist-meus`), e dá para voltar ao original.
+
 ## Sugestões
 Aparecem na Análise e em Preencher, com lupa, X (não sugerir mais) e + (sugerir sempre). O painel aprende por situação encontrada na análise (`yoassist-sugestoes`); sem análise, vale a lista geral. Voltar ao padrão: Engrenagem > Ajustes > O que o painel aprendeu.
 
@@ -69,7 +76,7 @@ Clicar em um texto que não é externo: insere o registro, envia em Adicionar co
 ## Atendimento externo
 Clicar em um texto marcado como externo faz tudo, com ou sem análise antes:
 1. Insere e envia o registro (3 s para cancelar ou editar). Não envia sozinho se já havia um rascunho ou se o texto tem XXXX: espera a pessoa enviar e segue.
-2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para mudar em Engrenagem > Ajustes > Prints de cada chamado (`yoassist-prints`), também nas etiquetas internas.
+2. Envia o print do problema: pílula (LOS, PON piscando, fibra rompida e qualquer rompimento individual), hakuna (sinal, gerência, lentidão, quedas) ou nenhum. Dá para mudar em Engrenagem > Ajustes > Editar chamados (`yoassist-prints`), também nas etiquetas internas.
 3. Adiciona a etiqueta.
 4. Enviar > Aguardar chamado (se marcado) > Suporte Externo > Novo agendamento > tipo de problema > tipo de serviço > Continuar. A data fica com a pessoa.
 
