@@ -83,7 +83,7 @@ Clicar em um texto marcado como externo faz tudo, com ou sem análise antes:
 
 - O que já foi enviado neste chamado não se repete. Qualquer falha para o fluxo e mostra as opções.
 - Pílula com rompimento na fibra: para antes de enviar e pergunta.
-- Problema: compara a etiqueta com a lista sem contar "Externo" e o que está entre parênteses. Sem equivalente claro, pergunta uma vez e lembra (`yoassist-problemas`). Dá para responder no painel ou marcar direto no Yoda: ao fechar a lista, o painel segue para o tipo de serviço.
+- Problema: pesquisa pelo nome na lista do Yoda (que carrega só uma parte por vez), depois pelas palavras, sem contar "Externo" e o que está entre parênteses. Achou um claramente equivalente: marca. Senão, lista os encontrados, com um campo para pesquisar outro nome, e aprende a escolha (`yoassist-problemas`). Dá para escolher no painel ou direto no Yoda: ao fechar a lista, segue para o tipo de serviço.
 - Tipo de serviço: recebe o que vem entre parênteses no problema (reparo físico, reparo rápido, serviço adicional). Se nenhuma opção ou mais de uma combinar, pergunta e aprende a escolha para aquele problema (`yoassist-tipos`), feita no painel ou direto no Yoda. Trocar tipo de serviço faz perguntar de novo.
 - Aguardar chamado: marcado sozinho quando o texto, as etiquetas ou os eventos do chamado falam em valor (valor, 20 reais, R$ 20, em 3x, parcelado). R$ 0,00 e "sem valor" não contam. Pode ser mudado à mão.
 

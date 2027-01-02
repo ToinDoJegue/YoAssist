@@ -823,11 +823,12 @@ async function escolheTag(id,nome,vv,difere){
   await fechaSel();vv();return !!ok;
 }
 /* digita na pesquisa do campo Etiquetas e espera a lista responder */
-async function buscaTag(t,vv){
+async function buscaTag(t,vv,pega){
+  pega=pega||function(){return selTag('tags');};
   function aberta(){return qa('.ant-select-dropdown').some(visivel);}
-  var s=selTag('tags');if(!s)throw new Error('A janela Adicionar etiquetas fechou.');
-  if(!/ant-select-open/.test(s.className)||!aberta()){await fechaSel();toca(q('.ant-select-selection',s)||s);await until(aberta,3000);}
-  var i=q('input.ant-select-search__field',s);if(!i)throw new Error('Não achei a pesquisa do campo Etiquetas.');
+  var s=pega();if(!s)throw new Error('A janela do Yoda fechou.');
+  if(!/ant-select-open/.test(s.className)||!aberta()){await fechaSel();await abreSel(pega);await until(aberta,1500);s=pega()||s;}
+  var i=q('input.ant-select-search__field',s);if(!i)throw new Error('Não achei a pesquisa nessa lista do Yoda.');
   function le(){return opsAbertas().map(tx);}
   var ini=le().join('|'),ant=null,desde=0,t0=Date.now();
   i.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,t);i.dispatchEvent(new Event('input',{bubbles:true}));
@@ -944,7 +945,7 @@ function trocaTag(b,t){
 /* campo para pesquisar outro nome no Yoda */
 function campoTag(rot,usa,ini,bt){
   var g=el('div'),l=el('label','',rot),i=el('input'),z=el('div','r');i.value=ini||'';
-  function vai(){var t=i.value.trim();if(t)usa(t);else say('Digite o nome da etiqueta.',1);}
+  function vai(){var t=i.value.trim();if(t)usa(t);else say('Digite o nome.',1);}
   i.onkeydown=function(e){if(e.key==='Enter')vai();};
   l.append(i);z.append(btn(bt||'Adicionar etiqueta',vai,'m'));g.append(l,z);return g;
 }
@@ -1219,6 +1220,38 @@ var PROB=['Suspeita de LOS (reparo físico)','Problema na Maquineta de Cartão (
 function mapaT(){try{return JSON.parse(localStorage.getItem(LT))||{};}catch(e){return {};}}
 function gravaT(n,v){var m=mapaT();m[nor(n)]=v;try{localStorage.setItem(LT,JSON.stringify(m));}catch(x){}}
 function marcados(){var c=campoDe(janAg(),/tipos de problema/i);return c?qa('.ant-select-selection__choice',c).map(function(x){return tx(q('.ant-select-selection__choice__content',x)||x);}).filter(Boolean):[];}
+function semPar(t){return t.replace(/\([^()]*\)\s*$/,'').replace(/\s*-\s*extern[oa]\s*$/i,'').trim();}
+/* mesmo nome, com ou sem o que vem entre parenteses */
+function mesmoP(t,N){
+  if(N.indexOf(t)>=0)return t;
+  var i=N.filter(function(x){return nor(x)===nor(t);});if(i.length)return i[0];
+  i=N.filter(function(x){return nor(semPar(x))===nor(semPar(t));});return i.length===1?i[0]:'';
+}
+/* N junta tudo que apareceu; N.ach, so o que veio das pesquisas. A lista do Yoda carrega em partes, entao pesquisar e o que garante achar */
+async function mostraOp(n,pega,vv){
+  function acho(){return opsAbertas().filter(function(x){return tx(x)===n;})[0];}
+  if(acho())return acho();
+  try{await buscaTag(semPar(n),vv,pega);}catch(e){vv();if(!/pesquisa nessa lista/.test(e.message))throw e;}
+  if(!acho())await listaSel(pega,vv);
+  return acho();
+}
+async function procuraP(t,N,pega,vv,exato){
+  var n='';N.ach=[];
+  async function um(w){var L=await buscaTag(w,vv,pega);junta(N,L);junta(N.ach,L);return L.length;}
+  say('Pesquisando o problema '+semPar(t)+'...');
+  try{
+    await um(semPar(t));n=mesmoP(t,N.ach);if(n)return n;
+    var W=semPar(t).split(/[^\p{L}\d]+/u).filter(function(x){return x.length>2&&!/^(extern|resolvid|inativ|recorrent|ficou|testand|problem|client|para|com|das|dos)/i.test(x);}).slice(0,4);
+    for(var i=0;i<W.length;i++){
+      /* sem o final, acha tambem plural e genero: Rompida, Rompido */
+      var c=W[i].length>5?W[i].replace(/s$/i,'').replace(/[ao]$/i,''):W[i];
+      if(!await um(c)&&c!==W[i])await um(W[i]);
+      n=mesmoP(t,N.ach);if(n)return n;
+    }
+  }catch(e){vv();if(!/pesquisa nessa lista/.test(e.message))throw e;}
+  junta(N,(await listaSel(pega,vv)).map(tx));
+  return mesmoP(t,N)||(exato?'':problema(t,N));
+}
 async function externo(b,nome){
   if(rodando){say('Espere a etapa atual terminar.',1);return;}
   vigia++;rodando=true;trava(true);xb.replaceChildren();
@@ -1227,9 +1260,12 @@ async function externo(b,nome){
   function vv(){if(!vivo)throw null;if(parar)throw new Error('Encaminhamento parado. Confira a janela aberta no Yoda.');var p=protocolo();if(p&&p!==p0)throw new Error('O chamado aberto mudou.');}
   function ate(f,ms){return until(function(){return !vivo||parar||f();},ms);}
   async function escolhe(campo,n,multi){
-    var o=opsAbertas().filter(function(x){return tx(x)===n;})[0];if(!o)return false;
     function feito(){var s=campo();return !!s&&qa(multi?'.ant-select-selection__choice':'.ant-select-selection-selected-value',s).some(function(x){return tx(q('.ant-select-selection__choice__content',x)||x)===n;});}
-    if(!feito())toca(o);
+    if(!feito()){
+      var o=multi?await mostraOp(n,campo,vv):opsAbertas().filter(function(x){return tx(x)===n;})[0];
+      if(!o)return false;
+      toca(o);
+    }
     return await ate(function(){return feito()||(!multi&&janAg());},4000)&&(feito()||(!multi&&!!janAg()));
   }
   try{
@@ -1268,19 +1304,27 @@ async function externo(b,nome){
     }
     var cP=function(){return campoDe(janAg(),/tipos de problema/i);};
     if(!await ate(cP,10000))throw new Error('Não achei a lista de tipos de problema. No Novo agendamento, volte para a etapa Serviço.');
-    vv();say('Comparando a etiqueta com os problemas...');
-    var L=(await listaSel(cP,vv)).map(tx);
-    if(!L.length)throw new Error('O Yoda não mostrou a lista de problemas.');
-    var sv=mapaP()[nor(b.e)],jm=marcados().filter(function(x){return L.indexOf(x)>=0;})[0],n=nome||jm||(sv?L.indexOf(sv)>=0?sv:L.filter(function(x){return nor(x)===nor(sv);})[0]||problema(sv,L):problema(b.e,L));guardaVistos('p',L);
-    if(!n){await fechaSel();colProb=L.join(' | ');perg=L;return;}
+    vv();
+    var L=[],jm=marcados(),sv=mapaP()[nor(b.e)],n='';
+    /* ja marcado na janela: segue com ele, sem pesquisar */
+    if(nome?jm.indexOf(nome)>=0:jm.length)n=nome||jm[0];
+    else{
+      n=await procuraP(nome||sv||b.e,L,cP,vv,!!nome);
+      if(!L.length)throw new Error('O Yoda não mostrou a lista de problemas.');
+      guardaVistos('p',L);
+      if(!n){await fechaSel();colProb=L.join(' | ');perg=L;return;}
+      if(nome)nome=n;
+    }
     /* trocou de problema: desmarca o que o painel tinha marcado */
-    if(ultProb&&ultProb!==n){
-      var sc=cP(),tem=sc&&qa('.ant-select-selection__choice',sc).some(function(x){return tx(q('.ant-select-selection__choice__content',x)||x)===ultProb;}),ov=tem&&opsAbertas().filter(function(x){return tx(x)===ultProb;})[0];
-      if(ov){toca(ov);await wait(200);vv();}
+    if(ultProb&&ultProb!==n&&marcados().indexOf(ultProb)>=0){
+      var ch=qa('.ant-select-selection__choice',cP()).filter(function(x){return tx(q('.ant-select-selection__choice__content',x)||x)===ultProb;})[0],rm=ch&&q('.ant-select-selection__choice__remove',ch);
+      if(rm)toca(rm);
+      else{var ov=await mostraOp(ultProb,cP,vv);if(ov)toca(ov);}
+      await ate(function(){return marcados().indexOf(ultProb)<0;},2000);vv();
     }
     if(!await escolhe(cP,n,true)){await fechaSel();throw new Error('Não consegui marcar o problema '+n+'. Marque no Yoda.');}
     await fechaSel();vv();
-    ultProb=n;if(nome){if(mapaP()[nor(b.e)]!==nome)gravaS(b.e,'');gravaP(b.e,nome);}
+    guardaVistos('p',[n]);ultProb=n;if(nome){if(mapaP()[nor(b.e)]!==nome)gravaS(b.e,'');gravaP(b.e,nome);}
     /* campo de baixo: tipo do servico, o que vem entre parenteses no problema */
     var tp=tipoDe(n),pend='',sab=mapaS()[nor(b.e)]||mapaT()[nor(n)]||'',disse='';
     function aprendeT(v){gravaT(n,v);if(mapaS()[nor(b.e)])gravaS(b.e,v==='?'?'':v);}
@@ -1335,11 +1379,11 @@ async function externo(b,nome){
     caixaExt('Agendamento aberto',b.e+' = '+n+'.'+(esc2?' Serviço: '+esc2+'.':'')+(jaAg||agFeito===p0?' Aguardar chamado marcado.':aguarda(b)?' Aguardar chamado não foi marcado: a janela já tinha passado.':''),[btn('Trocar problema deste texto',function(){perguntaP(b,L);})].concat(esc2?[btn('Trocar tipo de serviço',function(){aprendeT('?');if(cP())externo(b,n);else say('Certo. Na próxima vez com '+n+', eu pergunto.');})]:[]));
     if(foi)zeraDepois();
   }catch(e){if(e){say(e.message,1);if(vivo&&!/chamado aberto mudou/.test(e.message))oferece(b,'');}}
-  finally{bS.remove();rodando=false;trava(false);if(perg&&vivo)perguntaP(b,perg);}
+  finally{bS.remove();rodando=false;trava(false);if(perg&&vivo)perguntaP(b,perg,nome);}
 }
 function caixaExt(t,d,bts){var c=el('div','q'),z=el('div','r');c.append(el('b','',t),el('div','',d));z.append.apply(z,bts);c.append(z);xb.replaceChildren(c);return c;}
 /* a pessoa marcou o problema direto no Yoda: aprende e segue para o tipo de servico */
-async function olhaP(b,L){
+async function olhaP(b){
   var v=vigia,ini=marcados().join('|'),ant='',desde=0;
   while(vivo&&v===vigia&&janAg()){
     await wait(200);
@@ -1347,18 +1391,22 @@ async function olhaP(b,L){
     if(a!==ant||qa('.ant-select-dropdown').some(visivel)){ant=a;desde=Date.now();continue;}
     if(a&&a!==ini&&!rodando&&Date.now()-desde>=600){
       var novo=m.filter(function(x){return ini.split('|').indexOf(x)<0;})[0]||m[0];
-      if(v===vigia&&L.indexOf(novo)>=0)externo(b,novo);
+      if(v===vigia)externo(b,novo);
       return;
     }
   }
 }
 /* sem nome equivalente: a pessoa escolhe uma vez e o painel lembra */
-function perguntaP(b,L){
-  var s=el('select'),l=el('label','','Todos os problemas'),z=comparaP(b.e,L).filter(function(x){return x.p>=.3;}).slice(0,5).map(function(x){return btn(x.t,function(){externo(b,x.t);});});
-  s.append(new Option('Escolher...',''));L.forEach(function(t){s.append(new Option(t,t));});s.onchange=function(){if(s.value)externo(b,s.value);};l.append(s);
-  caixaExt('Qual problema usar para "'+b.e+'"?','Escolha uma vez; o painel lembra nas próximas.',z).append(l);
+function perguntaP(b,L,termo){
+  var ach=L.ach||[],T=L.slice();junta(T,vistos('p'));
+  /* primeiro o que a pesquisa achou, do mais parecido para o menos */
+  var C=comparaP(termo||b.e,T).filter(function(x){return x.p>0||ach.indexOf(x.t)>=0;}).sort(function(x,y){return (ach.indexOf(y.t)>=0?1:0)-(ach.indexOf(x.t)>=0?1:0)||y.p-x.p;}).slice(0,10).map(function(x){return x.t;});
+  var s=el('select'),l=el('label','','Todos os problemas vistos'),z=C.map(function(t){return btn(t,function(){externo(b,t);});});
+  s.append(new Option('Escolher...',''));T.slice().sort(function(x,y){return x.localeCompare(y,'pt-BR');}).forEach(function(t){s.append(new Option(t,t));});s.onchange=function(){if(s.value)externo(b,s.value);};l.append(s);
+  caixaExt('Qual problema usar para "'+b.e+'"?',(termo?'Pesquisei "'+termo+'". ':'')+(C.length?'Encontrados no Yoda. Escolha o correto e o painel aprende para as próximas.':'Nenhum parecido no Yoda. Pesquise outro nome; o painel aprende o que você escolher.'),z)
+    .append(campoTag('Pesquisar outro nome no Yoda',function(t){externo(b,t);},'','Pesquisar'),l);
   say('Escolha o tipo de problema, aqui ou no Yoda.');
-  olhaP(b,L);
+  olhaP(b);
 }
 /* os que combinam com o que esta entre parenteses vem primeiro */
 function perguntaT(n,L,tp,cb){
