@@ -540,7 +540,6 @@ async function etapa(m,fn){
   try{say(m);await fn(k);say('Etapa concluída.');}
   catch(e){if(e)say(e.message,1);}
   finally{try{await volta();}catch(e){}rodando=so=false;trava(false);}
-  soltaAuto(k);
 }
 async function eHakuna(k){
   var ts=await leHk(k);
@@ -647,7 +646,7 @@ async function analisa(){
     }
   }catch(e){if(e)say(e.message,1);}
   finally{try{await volta();}catch(e){}rodando=false;trava(false);}
-  if(print&&vivo)envia('rota');else soltaAuto(k);
+  if(print&&vivo)envia('rota');
 }
 /* ---- textos de registro ---- */
 /* base: igual para todos, vem de base.bin (criptografada; a chave esta so no favorito) e fica guardada neste navegador. meus: cadastrados a mao. Tudo so neste navegador.
@@ -1916,18 +1915,14 @@ function opcoes(passo,mac,k,extra,irregular,soVe){
   function volta(){return btn('Voltar',function(){if(!rodando)menu();});}
   function menu(){
     tx1(/^ger/.test(passo)?[passo==='ger_varios'?'cabo':'gerencia']:irregular?['irregular']:passo==='todos'?['rota']:passo==='conferir'?['semsinal']:passo==='bug'?['normal']:/^(energia|los|normal|roteador)$/.test(passo)?[passo]:[passo]);
-    function reinicia(v){
-      var a=cxReinicia(k);if(v)a[3].push(volta());nova.apply(null,a);}
-    if(passo==='ger_ok'){
-      var ha1=reiniciou(k);
-      if(ha1===null||ha1>=15)autoK=k;
-      else{reinicia();item({st:'atencao',t:'Já reiniciado '+ha(ha1)+' neste chamado',d:'Não reiniciei de novo sozinho. Se precisar, clique em Iniciar procedimento.'});}
-    }
+    function reinicia(){
+      nova.apply(null,cxReinicia(k));}
+    if(passo==='ger_ok')reinicia();
     else if(passo==='ger_sem')nova('O que verificar com o cliente','Provável problema no local. Depois de conferir, inicie a análise de novo.',['Roteador ligado e com luzes acesas; testar outra tomada','Cabo bem encaixado da LAN 1 da ONU até a WAN do roteador','Se continuar, testar outro cabo de rede']);
     else if(passo==='ger_varios')nova('O que fazer','O cabo da ONU deve estar na LAN do roteador. Peça ao cliente para passar o cabo para a porta WAN e inicie a análise de novo.');
     else if(passo==='ger_porta')nova('O que fazer','Peça ao cliente para passar o cabo para a LAN 1 da ONU e inicie a análise de novo.');
     else if(passo==='ger_manual'){
-      nova('Confira no Yoda','Em Configurações da rede, Dispositivos conectados, Listagem, abra a ONU e veja se o MAC '+(mac||'do roteador')+' está na LAN 1.',null,soVe?null:[btn('Está na LAN 1: reiniciar e ativar',function(){procede(k,true);})]);
+      nova('Confira no Yoda','Em Configurações da rede, Dispositivos conectados, Listagem, abra a ONU e veja se o MAC '+(mac||'do roteador')+' está na LAN 1.',null,soVe?null:[btn('Está na LAN 1: reiniciar e ativar',function(){procede(k);})]);
     }else if(passo==='normal'){
       nova.apply(null,cxCanal(k));
     }
@@ -2173,15 +2168,11 @@ async function canal(k,direto){
   }catch(e){if(e){falha(e.message+(comecou?' A otimização já tinha começado e pode terminar no Yoda.':''));say('A otimização não foi concluída.',1);}}
   finally{try{if(!aberto)await volta();}catch(e){}rodando=false;trava(false);}
 }
-/* reinicio automatico: uma vez a cada 15 min por chamado, para nao derrubar o cliente a cada nova analise */
-var autoK='';
-function reiniciou(k,v){var c='yd-reinicio:'+k;try{if(v)sessionStorage.setItem(c,String(Date.now()));var t=+sessionStorage.getItem(c);return t?Math.floor((Date.now()-t)/60000):null;}catch(e){return null;}}
-/* a analise acabou e pediu o reinicio */
-function soltaAuto(k){if(autoK===k&&vivo&&chave()===k){autoK='';procede(k,true);}autoK='';}
-async function procede(k,mantem){
+/* um clique: reinicia a ONU, ativa a ONU e ativa o roteador, sem espera e sem perguntar de novo */
+async function procede(k){
   if(rodando)return;
   var parar=false,fase=[],volta=foto(),antes=avisos(),vi=[],lendo=true;
-  rodando=true;trava(true);bR.hidden=true;th.replaceChildren();if(!mantem)lst.replaceChildren();
+  rodando=true;trava(true);bR.hidden=true;th.replaceChildren();qa('.q',lst).forEach(function(x){x.remove();});
   var bS=btn('Parar procedimento',function(){parar=true;}),z=el('div','r');z.append(bS);r.append(z);
   function segue(){
     var f=fase.length?' Já enviado: '+fase.join(', ')+'.':'';
@@ -2194,7 +2185,7 @@ async function procede(k,mantem){
   try{
     var pl=pilula();if(!pl||pl.cor==='vermelho')throw new Error(pl?'A pílula está vermelha: '+pl.t+'. Nada foi reiniciado.':'A pílula da rota sumiu. Nada foi reiniciado.');
     say('1/3 Reiniciando a ONU...');
-    await comando('Reiniciar',/Deseja realmente reiniciar a ONU\?/,k,segue);fase.push('Reiniciar ONU');reiniciou(k,true);
+    await comando('Reiniciar',/Deseja realmente reiniciar a ONU\?/,k,segue);fase.push('Reiniciar ONU');
     segue();say('2/3 Ativando a ONU...');
     await comando('Ativar ONU',/Deseja realmente ativar a ONU\?/,k,segue);fase.push('Ativar ONU');
     segue();say('3/3 Ativando o roteador...');

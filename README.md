@@ -31,7 +31,7 @@ O painel zera sozinho quando o atendimento interno termina, quando a janela do a
    - Nenhuma consulta mostrou sinal (menos na falha de energia): confere a última resposta do roteador. Se a gerência está OK e respondeu há até 15 min (`RECENTE`), é provável bug visual: fecha as janelas, recarrega o card e consulta de novo a cada 3 s (`PAUSA`), até 10 vezes (`REV`).
 3. **Gerência** (Informações Roteador > Verificar gerência > Testes de roteadores)
    - Status do Roteador com falha: abre Configurações da rede > Dispositivos conectados > Listagem > ONU e procura o MAC do roteador. Se a lista vier vazia, fecha e tenta de novo, até 3 vezes.
-     - Uma vez, na LAN 1: reinicia e ativa sozinho.
+     - Uma vez, na LAN 1: oferece o procedimento.
      - Não aparece, repetido ou em outra LAN: mostra o que achou e a orientação, sem oferecer reinício.
      - Não deu para ler: pede para conferir no Yoda.
    - Só Configuração, Versão de firmware ou IP com falha: mostra o item.
@@ -42,9 +42,8 @@ No fim, a página volta ao estado inicial: janelas fechadas, mesma aba e mesma r
 
 ## Iniciar procedimento
 Só roda depois do clique no painel.
-- Falha de gerência com o MAC na LAN 1: sem perguntar, reinicia a ONU, ativa a ONU e ativa o roteador, em sequência e sem espera. Os avisos do Yoda são lidos em paralelo. Para se a confirmação de um comando for diferente da esperada ou se a pílula estiver vermelha.
+- Falha de gerência com o MAC na LAN 1: mostra o botão. Um clique reinicia a ONU, ativa a ONU e ativa o roteador, em sequência, sem espera e sem outra pergunta. Os avisos do Yoda são lidos em paralelo. Para se a confirmação de um comando for diferente da esperada ou se a pílula estiver vermelha.
 - O MAC vale também quando só o primeiro ou só o último dígito muda (bug visual do Yoda).
-- Automático uma vez a cada 15 minutos por chamado; depois disso, só pelo botão.
 
 - Tudo normal (lentidão ou quedas): Configurações da rede > Otimizar canal > Otimizar, espera o aviso "Otimizando canal..." e lê os novos canais. Se o aviso some e os canais não aparecem, trata como erro e faz a troca manual.
 - Troca manual: Editar, 2.4 GHz em BGN no canal 1, 6 ou 11 mais distante do atual, 5.8 GHz em AC no canal mais distante entre 36 a 48 e 149 a 161, e Salvar. Antes de salvar, confere os valores na tela; se algo não bater, cancela a edição e nada é salvo.
